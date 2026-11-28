@@ -11,7 +11,7 @@ node src/cli.ts --example three-rack --theme clean    -o out.svg
 node src/cli.ts --example three-rack --theme blueprint --projection iso -o out.svg  # isometric
 node src/cli.ts examples/sql-traffic.net --view traffic --projection iso -o out.svg # L4 flows, isometric
 
-npm run render:examples   # regenerate examples/*.svg
+npm run render:examples   # render the tracked + built-in examples (list: scripts/render-examples.mjs)
 npm run typecheck         # tsc --noEmit
 npm run build             # esbuild bundle -> dist/
 npm run build:mcp         # esbuild bundle src/mcp-server.ts -> dist/

@@ -123,12 +123,50 @@
     var m = text.match(/^---[\s\S]*?\btheme\s*:\s*(\w+)/);
     return m ? m[1] : null;
   }
+  function isJavascriptUrl(val) {
+    return /^\s*javascript:/i.test(String(val || ""));
+  }
+  function sanitizeSvgTree(root) {
+    var i, j, el, name, drop, attr;
+    var extras = root.querySelectorAll("*");
+    var all = [root];
+    for (i = 0; i < extras.length; i++) all.push(extras[i]);
+    var doomed = [];
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      name = (el.localName || "").toLowerCase();
+      if (el !== root && (name === "script" || name === "foreignobject")) {
+        doomed.push(el);
+        continue;
+      }
+      if (!el.attributes) continue;
+      drop = [];
+      for (j = 0; j < el.attributes.length; j++) {
+        attr = el.attributes[j];
+        if (/^on/i.test(attr.name) || isJavascriptUrl(attr.value)) drop.push(attr.name);
+      }
+      for (j = 0; j < drop.length; j++) el.removeAttribute(drop[j]);
+    }
+    for (i = 0; i < doomed.length; i++) {
+      if (doomed[i].parentNode) doomed[i].parentNode.removeChild(doomed[i]);
+    }
+  }
+  function mountSvg(svg) {
+    var doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    var err = doc.getElementsByTagName("parsererror")[0];
+    if (err) throw new Error("SVG parse failed");
+    var root = doc.documentElement;
+    if (!root || (root.localName || "").toLowerCase() !== "svg") throw new Error("SVG parse failed: no svg root");
+    sanitizeSvgTree(root);
+    out.replaceChildren(document.importNode(root, true));
+  }
   function render() {
     var text = ta.value;
     try {
       var model = NS.parseNet(text);
       var svg = NS.renderModel(model, themeSel.value);
-      out.innerHTML = svg; lastGood = svg;
+      mountSvg(svg);
+      lastGood = svg;
       sizeSvg();
       status.className = "status ok";
       status.textContent = "✓ " + model.devices.length + " nodes · " + model.links.length + " links";

@@ -13,6 +13,7 @@ node src/cli.ts examples/sql-traffic.net --view traffic --projection iso -o out.
 
 npm run render:examples   # regenerate examples/*.svg
 npm run typecheck         # tsc --noEmit
+npm test                  # geometry checks on layouts and routes (test/)
 npm run build             # esbuild bundle -> dist/
 npm run build:mcp         # esbuild bundle src/mcp-server.ts -> dist/
 npm run build:editor      # editor/netscript.js + editor/netscript-editor.html
@@ -35,7 +36,7 @@ import specifiers are fine).
 src/model.ts        NetModel types (Device/Link/Rack/Port/Service/Vlan/Bond/Flow) + helpers
 src/examples.ts      bundled sample models (three-rack leaf-spine, homelab logical)
 src/layout.ts        deterministic tiered/rack placement; assigns x/y/w/h + zones
-src/router.ts         orthogonal router: lane allocation, uplink risers, jumps
+src/router.ts         orthogonal router: ports, lanes, row heights, jumps
 src/render.ts          topology, flat: positioned model + theme -> SVG
 src/traffic.ts         L4 flow layer: layoutTraffic() geometry + flat renderer
 src/iso.ts               isometric PROJECTION of either scene (topology or traffic)
@@ -163,19 +164,27 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
 
 ### Router notes (the part most likely to bite)
 
-- **Lane allocation** (`allocLanes`) is greedy interval colouring: parallel
-  trunk runs get distinct y-slots so they never overlap. It avoids overlaps but
-  does **not** minimise crossings (no node/lane reordering yet).
-- **Uplink risers**: each ToR's dual-home pair rises on distinct ports; the
-  core-side port is fanned by rack order so uplinks don't converge on one point.
+- **`test/helpers/route-invariants.ts` is the spec.** Every cable ends on both
+  its cards, crosses no card, and shares no port or line with another cable. A
+  fix that breaks one of these is wrong even if it improves one picture. Add
+  the failing diagram to `test/topology.test.ts` first.
+- **Ports and lanes before heights.** `planLinks` needs only x; `rowCenters`
+  grows a gap whose lanes don't fit; `layoutModel` then sets y. `buildRoutes`
+  replans from the same x values, so don't move cards between the two calls.
+- **Any device can link to any other.** Adjacent rows use one gap, links that
+  skip a row get a vertical channel clear of the cards between, and same-row
+  links go side to side (neighbours) or loop through a gap. Don't add a link
+  class that assumes which tiers its ends are in.
+- Routes run from the link's `a` end to its `b` end, as port callouts assume.
+- **Lane allocation** (`allocLanes`) is greedy interval colouring. It avoids
+  overlaps but does **not** minimise crossings (no node/lane reordering yet).
 - **Line-jumps** are added only where a horizontal segment is crossed by a
   *foreign* vertical. Keep this sparse — jump-noise was the failure mode of the
   original prototype.
 - Bonds draw as an offset parallel pair (`offsetPts`) plus a `LAG` tag.
-- Tier baselines are looked up defensively (`bottomOf`) — a model may have no
-  `core`/`tor`/`edge` at all, and `layoutModel` sweeps rackless tor/host
-  devices into a fallback row. Don't reintroduce `find(...)!` here; it used to
-  crash with a bare TypeError on any rackless or flow-only model.
+- A model may have no `core`/`tor`/`edge` at all, or several of each in one
+  rack. `layoutModel` places every device; don't reintroduce a `find(...)` that
+  picks only the first.
 
 ## Lineage
 

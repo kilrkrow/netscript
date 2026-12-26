@@ -1,0 +1,35 @@
+---
+title: HA firewalls and cross-rack links
+---
+wan cloud "Internet"
+fw1 firewall "FW-1"
+fw2 firewall "FW-2"
+c1 switch "core-1"
+c2 switch "core-2"
+
+rack A "Compute" {
+  at switch "tor-a"
+  a1 server "esxi-a1"
+  a2 server "esxi-a2"
+}
+rack B "Storage" {
+  bt switch "tor-b"
+  b1 storage "san-b1"
+  b2 storage "san-b2"
+}
+
+fw1 -> wan : WAN
+fw2 -> wan : WAN
+fw1 -- fw2 : 1G
+fw1 -> c1 : 10G
+fw2 -> c2 : 10G
+c1 -- c2 : 100G
+at -> c1 : 25G
+bt -> c2 : 25G
+at -> a1 : 10G
+at -> a2 : 10G
+bt -> b1 : 10G
+bt -> b2 : 10G
+at -- bt : 40G
+a2 -> b1 : 10G
+a1 -> c1 : 10G

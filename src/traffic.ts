@@ -46,7 +46,7 @@ import { escapeXml as esc, serviceKey, resolveFlow } from "./model.ts";
 import type { Theme } from "./themes.ts";
 import { resolveTheme } from "./themes.ts";
 import { GLYPH, KIND_COLOR } from "./glyphs.ts";
-import { allocLanes } from "./router.ts";
+import { allocLanes, PORT_INSET, RISER_GAP } from "./router.ts";
 
 // Infinite-paper geometry: generous, not page-constrained.
 const BASE_W = 196, BASE_H = 64;
@@ -56,6 +56,9 @@ const LEVEL_GAP = 132;      // clearance between the deepest card of a level and
 const COL_GAP = 76;
 const MARGIN = 92;
 const LANE_GAP = 17;
+const CHANNEL_CLEAR = 40, CHANNEL_STEP = 16;   // outer channels, out from the cards
+const CHANNEL_EDGE = 24;                       // outermost channel -> canvas edge
+const JOG_MIN = 32;         // straighten a jog shorter than this
 
 // Socket geometry (hosts with no declared services), down from the card edge.
 const STUB = 7, CHIP_H = 16;
@@ -224,7 +227,7 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
 
   const slotW = (d: Device) => corridorOf(d) + d.w!;
   const rowW = (row: Device[]) => row.reduce((s, d) => s + slotW(d), 0) + Math.max(0, row.length - 1) * COL_GAP;
-  const W = Math.max(...byLevel.map(rowW), 460) + MARGIN * 2;
+  let W = Math.max(...byLevel.map(rowW), 460) + MARGIN * 2;
 
   for (const row of byLevel) {
     let x = (W - rowW(row)) / 2;
@@ -235,6 +238,32 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
   }
 
   const id = new Map(m.devices.map((d) => [d.id, d]));
+  const from = (f: Flow) => id.get(f.from)!, to = (f: Flow) => id.get(f.to)!;
+
+  // ---- outer channels ----
+  // The gap BELOW a level is its band: flows landing on that level run along it.
+  // A flow therefore climbs straight into its target's band only from the level
+  // just below, or drops into it from the level itself. Any other flow would
+  // drive a long vertical through the cards in between, so it goes round them in
+  // a channel of its own. The canvas grows to hold the channels.
+  const rise = (f: Flow) => level.get(f.to)! - level.get(f.from)!;
+  const channelX = new Map<Flow, number>();
+  if (m.devices.length) {
+    const left = Math.min(...m.devices.map((d) => d.x! - d.w! / 2 - corridorOf(d)));
+    const right = Math.max(...m.devices.map((d) => d.x! + d.w! / 2));
+    let nLeft = 0, nRight = 0;
+    for (const f of flows) {
+      if (rise(f) === 0 || rise(f) === 1) continue;
+      const goLeft = from(f).x! + to(f).x! <= left + right;
+      channelX.set(f, goLeft ? left - CHANNEL_CLEAR - nLeft++ * CHANNEL_STEP : right + CHANNEL_CLEAR + nRight++ * CHANNEL_STEP);
+    }
+    const shift = Math.max(0, CHANNEL_EDGE - Math.min(...channelX.values()));
+    if (shift) {
+      for (const d of m.devices) d.x! += shift;
+      for (const [f, x] of channelX) channelX.set(f, x + shift);
+    }
+    W = Math.max(W + shift, ...[...channelX.values()].map((x) => x + CHANNEL_EDGE));
+  }
 
   // ---- sockets (hosts that declare no services): ordering is x-independent
   const socketsOf = new Map<string, string[]>();
@@ -247,12 +276,22 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
     socketsOf.set(f.to, arr);
   }
   for (const arr of socketsOf.values()) arr.sort();
-  const socketX = (devId: string, svc: string): number => {
-    const d = id.get(devId)!;
-    const arr = socketsOf.get(devId) ?? [];
-    const i = Math.max(0, arr.indexOf(svc));
-    return d.x! - d.w! / 2 + (d.w! * (i + 1)) / (arr.length + 1);
-  };
+  // Flows to the same or a lower level leave by the bottom edge, which they share
+  // with the sockets: those heading left go before the sockets, the rest after.
+  const toward = (f: Flow) => channelX.get(f) ?? to(f).x!;
+  const exitX = new Map<Flow, number>();
+  const socketXs = new Map<string, number>();
+  for (const d of m.devices) {
+    const down = flows.filter((f) => f.from === d.id && rise(f) <= 0).sort((p, q) => toward(p) - toward(q));
+    const slots: (Flow | string)[] = [
+      ...down.filter((f) => toward(f) < d.x!), ...(socketsOf.get(d.id) ?? []), ...down.filter((f) => toward(f) >= d.x!),
+    ];
+    slots.forEach((s, i) => {
+      const x = d.x! - d.w! / 2 + (d.w! * (i + 1)) / (slots.length + 1);
+      if (typeof s === "string") socketXs.set(`${d.id}\n${s}`, x); else exitX.set(s, x);
+    });
+  }
+  const socketX = (devId: string, svc: string): number => socketXs.get(`${devId}\n${svc}`)!;
 
   // ---- approach lanes into a container (x only) ----
   // Flows landing on HIGHER rows get lanes further from the card, so a flow's
@@ -272,25 +311,62 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
       .forEach((f, i, arr) => approachX.set(f, edge - (APPROACH_BASE + (arr.length - 1 - i) * APPROACH_STEP)));
   }
 
-  // ---- lane banks: allocate against x, THEN size each level's gap to hold them
-  const laneIdx = new Map<Flow, number>();
-  const laneCount: number[] = Array(maxLevel + 1).fill(0);
-  for (let L = 1; L <= maxLevel; L++) {
-    const arriving = flows.filter((f) => level.get(f.to) === L);
-    if (!arriving.length) continue;
-    const bank = allocLanes(
-      arriving.map((f, i) => {
-        const r = resolved.get(f)!;
-        return { key: String(i), x1: id.get(f.from)!.x!, x2: r.svcId ? approachX.get(f)! : socketX(f.to, serviceKey(r)) };
-      }),
-      0, 1, 14,   // unit spacing: the return value is the lane INDEX
-    );
-    arriving.forEach((f, i) => laneIdx.set(f, bank[String(i)]));
-    laneCount[L] = Math.max(...arriving.map((f) => laneIdx.get(f)!)) + 1;
+  /** x at which a flow turns up into its target. */
+  const landX = (f: Flow): number => approachX.get(f) ?? socketX(f.to, serviceKey(resolved.get(f)!));
+
+  // ---- exits from the top edge ----
+  // Spread along the card in the order the flows fan out, then moved off every
+  // other vertical in the band above so no two unrelated flows share a line.
+  for (let L = 0; L < maxLevel; L++) {
+    const drops = flows.flatMap((f) => [
+      ...(level.get(f.to) === L + 1 ? [landX(f)] : []),
+      ...(level.get(f.from) === L + 1 && rise(f) <= 0 ? [exitX.get(f)!] : []),
+    ]);
+    const risers: number[] = [];
+    const near = (xs: number[], x: number) => xs.some((v) => Math.abs(v - x) < RISER_GAP);
+    const settle = (f: Flow, x: number) => { exitX.set(f, x); risers.push(x); };
+    const pending: { f: Flow; x: number }[] = [];
+    for (const d of byLevel[L]) {
+      const up = flows.filter((f) => f.from === d.id && rise(f) > 0).sort((p, q) => toward(p) - toward(q));
+      up.forEach((f, i) => {
+        const x = d.x! - d.w! / 2 + (d.w! * (i + 1)) / (up.length + 1), land = landX(f);
+        // A 10–30px jog between two long verticals reads as a wiggle, so leave
+        // directly below the landing point when the card reaches that far.
+        const straight = rise(f) === 1 && Math.abs(x - land) < JOG_MIN && Math.abs(land - d.x!) <= d.w! / 2 - PORT_INSET
+          && !near(risers, land) && !near(drops.filter((v) => v !== land), land);
+        if (straight) settle(f, land); else pending.push({ f, x });
+      });
+    }
+    for (const { f, x } of pending) {
+      const d = from(f), reach = d.w! / 2 - PORT_INSET;
+      let best = x;
+      for (let k = 0; k <= d.w!; k++) {
+        const hit = [x - k, x + k].find((c) => Math.abs(c - d.x!) <= reach && !near(risers, c) && !near(drops, c));
+        if (hit !== undefined) { best = hit; break; }
+      }
+      settle(f, best);
+    }
   }
 
+  // ---- lane banks: allocate against x, THEN size each level's gap to hold them
+  // A flow takes a lane in its target's band and, when it uses a channel, another
+  // in the band it leaves through.
+  const exitBand = (f: Flow) => level.get(f.from)! + (rise(f) > 0 ? 1 : 0);
+  const laneCount: number[] = Array(maxLevel + 1).fill(0);
+  const bands = laneCount.map((_, L) => {
+    const runs: { key: string; x1: number; x2: number }[] = [];
+    flows.forEach((f, i) => {
+      const chan = channelX.get(f), x = exitX.get(f)!;
+      if (chan !== undefined && exitBand(f) === L) runs.push({ key: `exit ${i}`, x1: x, x2: chan });
+      if (level.get(f.to) === L && (chan ?? x) !== landX(f)) runs.push({ key: `land ${i}`, x1: chan ?? x, x2: landX(f) });
+    });
+    const bank = allocLanes(runs, 0, 1, 14);   // unit spacing: the values are lane INDEXES
+    laneCount[L] = Math.max(0, ...Object.values(bank).map((n) => n + 1));
+    return bank;
+  });
+
   // ---- vertical placement, now that lane demand is known ----
-  const LANE_CLEAR = SOCKET_DROP + ARROW + 20;
+  const LANE_CLEAR = SOCKET_DROP + ENTRY_STUB;   // full right-angle stub below a socket
   const levelTop: number[] = [];
   let cursor = MARGIN;
   for (let L = maxLevel; L >= 0; L--) {
@@ -301,6 +377,7 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
   }
   for (const row of byLevel) for (const d of row) d.y = levelTop[level.get(d.id)!] + d.h! / 2;
   const cardsBottom = Math.max(...m.devices.map((d) => d.y! + d.h! / 2), MARGIN);
+  const laneTop = byLevel.map((row) => Math.max(...row.map((d) => d.y! + d.h! / 2)) + LANE_CLEAR);
 
   // ---- y-dependent anchors ----
   const rows: ServiceRow[] = [];
@@ -325,131 +402,29 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
   for (const [devId, svcs] of socketsOf)
     for (const svc of svcs) sockets.push({ device: devId, svc, at: socketPt(devId, svc), color: colorOf(svc) });
 
-  const flowLane = new Map<Flow, number>();
-  for (let L = 1; L <= maxLevel; L++) {
-    if (!laneCount[L]) continue;
-    const deepest = Math.max(...byLevel[L].map((d) => d.y! + d.h! / 2));
-    for (const f of flows) if (level.get(f.to) === L) flowLane.set(f, deepest + LANE_CLEAR + laneIdx.get(f)! * LANE_GAP);
-  }
-
   // ---- routing ----
-  const outTotal = new Map<string, number>();
-  for (const f of flows) outTotal.set(f.from, (outTotal.get(f.from) ?? 0) + 1);
-  const outIdx = new Map<string, number>();
-
-  // Lane banks sit BELOW the level they serve, so a flow is only safe to route
-  // straight up when its target is exactly one level above: anything else has
-  // to drive a long vertical run past whatever card sits between the endpoints.
-  // That covers level-skippers AND every downward flow (a back-edge such as
-  // etcd peer replication, whose riser would otherwise spear its own target).
-  // Those detour to a channel beyond every card, on whichever side is nearer;
-  // the detour's horizontal legs sit in inter-level gaps, so they stay clear.
-  const leftMost = Math.min(...m.devices.map((d) => d.x! - d.w! / 2));
-  const rightMost = Math.max(...m.devices.map((d) => d.x! + d.w! / 2));
-  const skipFlows = flows.filter((f) => level.get(f.to)! - level.get(f.from)! !== 1);
-  const channelX = new Map<Flow, number>();
-  skipFlows.forEach((f, i) => {
-    const a = id.get(f.from)!;
-    const toLeft = a.x! - leftMost <= rightMost - a.x!;
-    channelX.set(f, toLeft ? leftMost - 40 - i * 16 : rightMost + 40 + i * 16);
+  const routes = flows.map((f, i): Pt[] => {
+    const a = from(f), b = to(f);
+    const pts: Pt[] = [{ x: exitX.get(f)!, y: a.y! + (rise(f) > 0 ? -a.h! / 2 : a.h! / 2) }];
+    // Move along a lane to x; a flow that is already there needs no lane.
+    const along = (kind: "exit" | "land", L: number, x: number): void => {
+      const x0 = pts[pts.length - 1].x;
+      if (x0 === x) return;
+      const y = laneTop[L] + bands[L][`${kind} ${i}`] * LANE_GAP;
+      pts.push({ x: x0, y }, { x, y });
+    };
+    const chan = channelX.get(f), x = landX(f);
+    if (chan !== undefined) along("exit", exitBand(f), chan);
+    along("land", level.get(f.to)!, x);
+    const r = resolved.get(f)!;
+    if (r.svcId) {
+      const { y } = rowOf.get(`${f.to}.${r.svcId}`)!;
+      pts.push({ x, y }, { x: b.x! - b.w! / 2, y });
+    } else pts.push({ x, y: socketPt(f.to, serviceKey(r)).y + SOCKET_DROP });
+    return pts;
   });
 
-  /** Append a point; drop near-zero runs; force one orthogonal bend if both axes change. */
-  const pushPt = (pts: Pt[], x: number, y: number): void => {
-    const L = pts[pts.length - 1];
-    if (!L) { pts.push({ x, y }); return; }
-    if (Math.hypot(x - L.x, y - L.y) < 1) return;
-    if (Math.abs(x - L.x) >= 1 && Math.abs(y - L.y) >= 1) {
-      // Horizontal then vertical so every corner is a true right angle (never a diagonal).
-      pts.push({ x, y: L.y });
-      if (Math.abs(y - L.y) >= 1) pts.push({ x, y });
-      return;
-    }
-    pts.push({ x, y });
-  };
-
-  /** Drop collinear midpoints so path() doesn't invent corners on a straight run. */
-  const simplifyOrtho = (pts: Pt[]): Pt[] => {
-    if (pts.length < 3) return pts;
-    const out: Pt[] = [pts[0]!];
-    for (let i = 1; i < pts.length - 1; i++) {
-      const a = out[out.length - 1]!, b = pts[i]!, c = pts[i + 1]!;
-      const abH = Math.abs(a.y - b.y) < 0.5, abV = Math.abs(a.x - b.x) < 0.5;
-      const bcH = Math.abs(b.y - c.y) < 0.5, bcV = Math.abs(b.x - c.x) < 0.5;
-      if ((abH && bcH) || (abV && bcV)) continue; // collinear — skip b
-      out.push(b);
-    }
-    out.push(pts[pts.length - 1]!);
-    return out;
-  };
-
-  const routeOf = (f: Flow): Pt[] => {
-    const a = id.get(f.from)!, b = id.get(f.to)!;
-    const r = resolved.get(f)!;
-    const n = outTotal.get(f.from) ?? 1;
-    const i = outIdx.get(f.from) ?? 0;
-    outIdx.set(f.from, i + 1);
-    const ax = a.x! - a.w! / 2 + (a.w! * (i + 1)) / (n + 1);
-    // leave whichever edge of the initiator faces the listener
-    const upward = b.y! < a.y!;
-    const ay = upward ? a.y! - a.h! / 2 : a.y! + a.h! / 2;
-
-    // level-skipping flows detour via an outer channel before climbing
-    const chan = channelX.get(f);
-    const pts: Pt[] = [{ x: ax, y: ay }];
-    if (chan !== undefined) {
-      // Step AWAY from whichever edge we left. Hardcoding "up" here sent every
-      // downward flow back through its own card before turning.
-      const off = upward ? -26 : 26;
-      pushPt(pts, ax, ay + off);
-      pushPt(pts, chan, ay + off);
-    }
-    const climbX = chan ?? ax;
-
-    if (r.svcId) {
-      const row = rowOf.get(`${f.to}.${r.svcId}`)!;
-      const edgeX = b.x! - b.w! / 2;
-      // Final horizontal into the left edge must clear corner radius + arrowhead.
-      let apx = approachX.get(f)!;
-      if (edgeX - apx < ENTRY_STUB) apx = edgeX - ENTRY_STUB;
-      const ly = flowLane.get(f) ?? (ay + row.y) / 2;
-      // Collapse short lane jogs (climbX ≈ apx): a 10–25px horizontal between two
-      // long verticals reads as a wiggle, not a deliberate bend.
-      if (Math.abs(climbX - apx) < ENTRY_STUB * 0.85) {
-        // Collapsing the jog leaves a stub a few px wide at the card edge, which
-        // parks the origin ring off-axis from the riser it supposedly starts.
-        // Snap the exit onto the riser instead so the two are concentric.
-        if (chan === undefined) pts[0] = { x: apx, y: ay };
-        pushPt(pts, apx, ly);
-      } else {
-        pushPt(pts, climbX, ly);
-        pushPt(pts, apx, ly);
-      }
-      // Vertical approach to the service row, then guaranteed ortho entry stub.
-      pushPt(pts, apx, row.y);
-      pushPt(pts, edgeX, row.y);
-      return simplifyOrtho(pts);
-    }
-    const sock = socketPt(f.to, serviceKey(r));
-    const tipY = sock.y + SOCKET_DROP;
-    let ly = flowLane.get(f) ?? (ay + tipY) / 2;
-    // Guaranteed vertical stub into the socket (same idea as ENTRY_STUB on rows).
-    if (Math.abs(tipY - ly) < ENTRY_STUB) {
-      ly = tipY + (tipY >= ay ? ENTRY_STUB : -ENTRY_STUB);
-    }
-    if (Math.abs(climbX - sock.x) < ENTRY_STUB * 0.85) {
-      if (chan === undefined) pts[0] = { x: sock.x, y: ay };
-      pushPt(pts, sock.x, ly);
-    } else {
-      pushPt(pts, climbX, ly);
-      pushPt(pts, sock.x, ly);
-    }
-    pushPt(pts, sock.x, tipY);
-    return simplifyOrtho(pts);
-  };
-  const routes = flows.map(routeOf);
-
-  const H = cardsBottom + 132;
+  const H = cardsBottom + 132 + (laneCount[0] ? LANE_CLEAR + laneCount[0] * LANE_GAP : 0);
   const legend = [...svcIdx].sort((a, b) => a[1] - b[1]).map(([svc, i]) => ({
     svc,
     label: flows.map((f) => resolved.get(f)!).find((x) => serviceKey(x) === svc && x.name)?.name,

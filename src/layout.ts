@@ -16,6 +16,7 @@
  * lines run down from that tube to its clients without crossing the tube above.
  */
 import type { NetModel, Device, Segment } from "./model.ts";
+import { planLinks, portWidth, rowCenters } from "./router.ts";
 
 const SIZE: Record<string, [number, number]> = {
   wan: [120, 46], edge: [150, 54], core: [150, 52], tor: [150, 50], host: [104, 48],
@@ -25,7 +26,8 @@ const MAX_CARD_W: Record<string, number> = {
   wan: 180, edge: 220, core: 220, tor: 220, host: 200,
 };
 const LEFT = 92, RIGHT = 92, GAP = 80;
-const Y = { wan: 44, edge: 150, core: 278, tor: 400, host0: 520 };
+const PITCH = { wan: 200, edge: 240, core: 240, tor: 180 };   // min centre-to-centre within a row
+const ROW_GAP_X = 60;
 const HOST_GAP = 24;
 const HOST_STAGGER = 40;
 const RACK_MIN_W = 280;
@@ -59,9 +61,7 @@ function placeHostsLR(hosts: Device[], left: number, y0: number): number {
   if (!hosts.length) return RACK_MIN_W;
   let cursor = left;
   hosts.forEach((d, i) => {
-    const [w, h] = cardSize(d);
-    d.w = w;
-    d.h = h;
+    const w = d.w!;
     d.x = cursor + w / 2;
     d.y = y0 + (i % 2 === 0 ? 0 : HOST_STAGGER);
     cursor += w + HOST_GAP;
@@ -70,8 +70,29 @@ function placeHostsLR(hosts: Device[], left: number, y0: number): number {
   return Math.max(RACK_MIN_W, cursor - left - HOST_GAP);
 }
 
+/** Width of a card row, keeping at least `pitch` between centres. */
+function rowWidth(ds: Device[], pitch: number): number {
+  return ds.length ? placeRow(ds, 0, pitch) : 0;
+}
+
+/** Spread one row of cards about `cx`; returns its width. */
+function placeRow(ds: Device[], cx: number, pitch: number): number {
+  let x = 0;
+  const xs = ds.map((d, i) => {
+    if (i > 0) x += Math.max(pitch, (ds[i - 1].w! + d.w!) / 2 + ROW_GAP_X);
+    return x;
+  });
+  const lo = -ds[0].w! / 2, hi = x + ds[ds.length - 1].w! / 2;
+  ds.forEach((d, i) => { d.x = cx + xs[i] - (lo + hi) / 2; });
+  return hi - lo;
+}
+
 function sizeDevices(m: NetModel): void {
-  for (const d of m.devices) [d.w, d.h] = cardSize(d);
+  for (const d of m.devices) {
+    const [w, h] = cardSize(d);
+    d.w = Math.max(w, portWidth(m, d));
+    d.h = h;
+  }
 }
 
 function contentWidth(m: NetModel): number {
@@ -164,52 +185,40 @@ function hasFabric(m: NetModel): boolean {
 }
 
 export function layoutModel(m: NetModel): Layout {
-  if (m.segments?.length && !hasFabric(m)) {
+  // The bus layout only knows segment members, and has no rows to run cables between.
+  const inSegment = new Set(m.segments?.flatMap((s) => s.members.map((x) => x.device)));
+  if (m.segments?.length && !hasFabric(m) && !m.links.length && m.devices.every((d) => inSegment.has(d.id))) {
     return layoutBusBands(m, m.segments);
   }
 
   sizeDevices(m);
-  const n = m.racks.length;
   const rackless = m.devices.filter((d) => !d.rack && (d.tier === "tor" || d.tier === "host"));
   const cores = m.devices.filter((d) => d.tier === "core");
   const edges = m.devices.filter((d) => d.tier === "edge");
   const wans = m.devices.filter((d) => d.tier === "wan");
 
+  // x first: ports and lanes depend only on x, and row heights depend on them.
+  const isTor = (d: Device) => d.tier === "tor", isHost = (d: Device) => d.tier === "host";
   let cursor = LEFT;
-  for (const r of m.racks) {
-    const hosts = m.devices.filter((d) => d.tier === "host" && d.rack === r.id);
-    const tor = m.devices.find((d) => d.tier === "tor" && d.rack === r.id);
-    const w = placeHostsLR(hosts, cursor, Y.host0);
-    if (tor) {
-      tor.x = cursor + w / 2;
-      tor.y = Y.tor;
-    }
+  const blocks = m.racks.map((r) => m.devices.filter((d) => d.rack === r.id));
+  if (rackless.length) blocks.push(rackless);
+  for (const block of blocks) {
+    const tors = block.filter(isTor);
+    const w = Math.max(placeHostsLR(block.filter(isHost), cursor, 0), rowWidth(tors, PITCH.tor));
+    if (tors.length) placeRow(tors, cursor + w / 2, PITCH.tor);
     cursor += w + GAP;
   }
 
-  if (rackless.length) {
-    const hosts = rackless.filter((d) => d.tier === "host");
-    const tors = rackless.filter((d) => d.tier === "tor");
-    const left = n ? cursor : LEFT;
-    const looseW = placeHostsLR(hosts, left, Y.host0);
-    tors.forEach((d, i) => {
-      d.x = left + looseW / 2 + (i - (tors.length - 1) / 2) * 160;
-      d.y = Y.tor;
-    });
-  }
+  const upper: [Device[], number][] = [[wans, PITCH.wan], [edges, PITCH.edge], [cores, PITCH.core]];
+  const W0 = Math.max(contentWidth(m), ...upper.map(([ds, pitch]) => LEFT + rowWidth(ds, pitch) + RIGHT));
+  for (const [ds, pitch] of upper) if (ds.length) placeRow(ds, W0 / 2, pitch);
 
-  const W = contentWidth(m);
-  const cx0 = W / 2;
-  wans.forEach((d) => { d.x = cx0; d.y = Y.wan; });
-  edges.forEach((d) => { d.x = cx0; d.y = Y.edge; });
-  const cgap = 240;
-  cores.forEach((d, i) => {
-    d.x = cx0 - ((cores.length - 1) * cgap) / 2 + i * cgap;
-    d.y = Y.core;
-  });
+  const plan = planLinks(m), Y = rowCenters(plan);
+  for (const d of m.devices) d.y = Y[d.tier] + (isHost(d) ? d.y! : 0);   // hosts hold their stagger offset
+  const W = Math.max(W0, plan.right + 24);
 
   const maxY = Math.max(
-    Y.host0 + HOST_STAGGER + 48,
+    Y.host + HOST_STAGGER + 48,
     ...m.devices.map((d) => (d.y ?? 0) + (d.h ?? 0) / 2),
   );
   return { W, H: maxY + 110, zones: makeZones(m) };

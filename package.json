@@ -12,6 +12,7 @@
     "build:mcp": "esbuild src/mcp-server.ts --bundle --platform=node --format=esm --outdir=dist --packages=external",
     "build:editor": "node scripts/build-editor.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
     "render:examples": "node scripts/render-examples.mjs",
     "dev": "node src/cli.ts",
     "test:editor": "node scripts/test-editor-autocomplete.mjs"

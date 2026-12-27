@@ -15,7 +15,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "render:examples": "node scripts/render-examples.mjs",
     "dev": "node src/cli.ts",
-    "test:editor": "node scripts/test-editor-autocomplete.mjs"
+    "test:editor": "node scripts/test-editor-autocomplete.mjs && node scripts/test-editor-render.mjs"
   },
   "keywords": ["network-diagram", "topology", "svg", "dsl", "diagram-as-code", "infrastructure", "homelab", "leaf-spine", "netbox", "mcp", "isometric"],
   "license": "MIT",

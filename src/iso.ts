@@ -23,7 +23,7 @@ import type { Theme } from "./themes.ts";
 import { resolveTheme } from "./themes.ts";
 import { GLYPH, KIND_COLOR } from "./glyphs.ts";
 import { layoutModel, type Zone } from "./layout.ts";
-import { buildRoutes } from "./router.ts";
+import { buildRoutes, offsetPts } from "./router.ts";
 import { layoutTraffic, arrowHead, approachRef, labelAlong, labelSegment, ARROW, ARROW_MID } from "./traffic.ts";
 
 const COS30 = Math.cos(Math.PI / 6);
@@ -194,8 +194,10 @@ export function renderModelIso(m: NetModel, themeName: string | Theme = "clean")
     const col = S.speedColor[l.speed] ?? S.link;
     const lw = SPEED_W[l.speed] ?? S.linkW;
     if (l.bond) {
-      for (const off of [{ x: 1.6, y: -1.6 }, { x: -1.6, y: 1.6 }])
-        out.push(`<polyline points="${poly(pts.map((p) => ({ x: p.x + off.x, y: p.y + off.y })))}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      // Offset on the floor, then project: a screen-space shift would nearly
+      // close the pair up along one of the two axes.
+      for (const off of [-2.4, 2.4])
+        out.push(`<polyline points="${poly(offsetPts(routes[i], off).map((p) => C.shift(proj(p.x, p.y))))}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>`);
     } else {
       out.push(`<polyline points="${poly(pts)}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>`);
     }

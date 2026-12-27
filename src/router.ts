@@ -34,8 +34,8 @@ const LANE_TOP = 20;       // row above -> first lane
 const LANE_BOTTOM = 24;    // last lane -> row below
 const LANE_STEP = 12;
 const PORT_PITCH = 10;     // cards widen so ports get at least this
-const PORT_INSET = 8;      // keep ports off rounded corners
-const RISER_GAP = 6;       // min x distance between two verticals in a gap
+export const PORT_INSET = 8;      // keep ports off rounded corners
+export const RISER_GAP = 6;       // min x distance between two verticals in a gap
 const SNAP = 14;           // straighten a jog shorter than this
 const SIDE_OFFSETS = [0, -16, 16];   // parallel side-to-side links
 
@@ -256,13 +256,17 @@ export const segments = (pts: Pt[]): Seg[] => {
   return out;
 };
 
+/** The polyline shifted `d` px sideways, so that ±d gives a parallel pair round every corner. */
 export function offsetPts(pts: Pt[], d: number): Pt[] {
+  // Sideways means perpendicular to the direction of travel. A constant x/y shift
+  // would make the two lines swap sides, and cross, at every other corner.
   const segs = segments(pts).map((s) => s.o === "v"
-    ? { ...s, x1: s.x1 + d, x2: s.x2 + d }
-    : { ...s, y1: s.y1 + d, y2: s.y2 + d });
-  const out: Pt[] = [{ x: segs[0].x1, y: segs[0].y1 }];
-  for (const s of segs) out.push({ x: s.x2, y: s.y2 });
-  return out;
+    ? { o: s.o, x: s.x1 - Math.sign(s.y2 - s.y1) * d, y: s.y1 }
+    : { o: s.o, x: s.x1, y: s.y1 + Math.sign(s.x2 - s.x1) * d });
+  return pts.map((p, i) => {
+    const v = [segs[i - 1], segs[i]].find((s) => s?.o === "v"), h = [segs[i - 1], segs[i]].find((s) => s?.o === "h");
+    return { x: v ? v.x : p.x, y: h ? h.y : p.y };
+  });
 }
 
 function jumpsOnH(h: Seg, foreignV: Seg[], r: number): number[] {

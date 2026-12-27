@@ -111,8 +111,14 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
   it; without the reservation those verticals spear the neighbouring card.
   The corridor is always on the LEFT, which is what keeps it independent of the
   x positions it would otherwise have to be derived from.
-- **Level-skipping flows detour via an outer channel** past every card.
-  Otherwise their long vertical run pierces whatever sits between the endpoints.
+- **`test/traffic.test.ts` is the spec.** Only flows to the same service may
+  share a line or a landing point; everything else stays apart, on the canvas,
+  and out of every card. Add the failing diagram there first.
+- **The gap below a level is its band.** Flows landing on that level, from the
+  level below or the level itself, take a lane in it. Every other flow (skipping
+  a level, or going down) goes round the cards in an outer channel, takes a
+  second lane in the band it leaves through, and the canvas grows to fit. The
+  bottom level needs a band too: replies land there.
 - Placement is derived from the flow graph (longest-path layering over inbound
   edges), NOT from `tier`. Cycles are removed by DFS back-edge detection first:
   one documented reverse ping forms a 2-cycle that a naive guard resolves by
@@ -181,7 +187,8 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
 - **Line-jumps** are added only where a horizontal segment is crossed by a
   *foreign* vertical. Keep this sparse — jump-noise was the failure mode of the
   original prototype.
-- Bonds draw as an offset parallel pair (`offsetPts`) plus a `LAG` tag.
+- Bonds draw as an offset parallel pair (`offsetPts`) plus a `LAG` tag. The
+  offset is sideways to the direction of travel, so the pair never swaps sides.
 - A model may have no `core`/`tor`/`edge` at all, or several of each in one
   rack. `layoutModel` places every device; don't reintroduce a `find(...)` that
   picks only the first.

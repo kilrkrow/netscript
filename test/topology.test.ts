@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { parseNet } from "../src/parser.ts";
 import { layoutModel } from "../src/layout.ts";
-import { buildRoutes } from "../src/router.ts";
+import { buildRoutes, offsetPts } from "../src/router.ts";
 import { renderModel } from "../src/render.ts";
 import { renderModelIso } from "../src/iso.ts";
 import { threeRack, homelabLogical } from "../src/examples.ts";
@@ -101,4 +101,23 @@ test("the committed editor bundle matches the source", () => {
   const src = file("./fixtures/ha-cross-rack.net");
   assert.equal(box.NetScript.renderModel(box.NetScript.parseNet(src), "clean"), renderModel(parseNet(src), "clean"),
     "run `npm run build:editor`");
+});
+
+test("a LAG pair keeps its spacing round every corner", () => {
+  const routes = [
+    [[0, 0], [0, 40], [60, 40], [60, 90]],
+    [[60, 0], [60, 40], [0, 40], [0, 90]],
+    [[0, 90], [0, 40], [60, 40], [60, 90]],
+    [[0, 0], [50, 0]],
+  ].map((r) => r.map(([x, y]) => ({ x, y })));
+  for (const pts of routes) {
+    const [p, q] = [offsetPts(pts, 3), offsetPts(pts, -3)];
+    for (let i = 1; i < pts.length; i++) {
+      const flat = pts[i].y === pts[i - 1].y;
+      for (const line of [p, q]) assert.equal(flat ? line[i].y - line[i - 1].y : line[i].x - line[i - 1].x, 0, "slanted");
+      // Signed distance to the left of travel: a change of sign means the lines swapped sides.
+      const dir = flat ? Math.sign(pts[i].x - pts[i - 1].x) : -Math.sign(pts[i].y - pts[i - 1].y);
+      assert.equal(dir * (flat ? p[i].y - q[i].y : p[i].x - q[i].x), 6);
+    }
+  }
 });

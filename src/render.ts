@@ -113,10 +113,12 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
   if (mode !== "logical") {
     m.links.forEach((l, i) => {
       const col = S.speedColor[l.speed] ?? S.link, pts = routes[i];
-      if (l.klass === "e2c") { const p = pts[pts.length - 2], q = pts[pts.length - 1]; pill(q.x, (p.y + q.y) / 2, l.speed, col); }
-      else if (l.klass === "peer") { const p = pts[0], q = pts[1]; pill((p.x + q.x) / 2, p.y, "100G", col); }
-      else if (l.klass === "wan") { const p = pts[0], q = pts[1]; pill((p.x + q.x) / 2, (p.y + q.y) / 2, "WAN", col); }
-      if (l.bond) { const p = pts[pts.length - 2], q = pts[pts.length - 1]; pill(q.x, (p.y + q.y) / 2 + 14, "LAG", S.speedColor.LAG); }
+      // Tags sit on the run that meets the lower device, whichever end that is.
+      const [p, q] = pts[0].y > pts[pts.length - 1].y ? [pts[1], pts[0]] : [pts[pts.length - 2], pts[pts.length - 1]];
+      if (l.klass === "e2c") pill(q.x, (p.y + q.y) / 2, l.speed, col);
+      else if (l.klass === "peer" && pts.length === 2) pill((p.x + q.x) / 2, p.y, l.speed, col);
+      else if (l.klass === "wan") pill(q.x, (p.y + q.y) / 2, "WAN", col);
+      if (l.bond) { pill(q.x, (p.y + q.y) / 2 + 14, "LAG", S.speedColor.LAG); }
     });
   }
 

@@ -66,6 +66,7 @@ npm run build        # core library -> dist/
 npm run build:mcp    # MCP server -> dist/
 npm run build:editor # self-contained editor HTML
 npm run typecheck    # tsc --noEmit, no output
+npm test             # layout and routing checks
 ```
 
 Node 24+ runs the sources directly without a build step for development.

@@ -1,117 +1,117 @@
-<svg viewBox="0 0 2651 1639" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-<rect width="2651" height="1639" fill="#ffffff"/>
-<polyline points="1114.9,865.1 1192.8,820.1 289.4,298.5 405.9,231.3 426.7,243.3" fill="none" stroke="#2563eb" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1114.9" cy="865.1" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.25"/>
-<polyline points="1130.9,874.3 1223.6,820.8 314.5,296.0 398.1,247.8 415.0,257.5" fill="none" stroke="#16a34a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1130.9" cy="874.3" r="4.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.25"/>
-<polyline points="1147.0,883.6 1210.2,847.1 563.9,474.0 695.1,398.3 712.0,408.0" fill="none" stroke="#db2777" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1147.0" cy="883.6" r="4.5" fill="#ffffff" stroke="#db2777" stroke-width="2.25"/>
-<polyline points="1163.0,892.9 1211.5,864.9 828.1,643.5 974.0,559.3 990.9,569.0" fill="none" stroke="#d97706" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1163.0" cy="892.9" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2.25"/>
-<polyline points="1179.1,902.1 1212.8,882.6 1092.2,813.0 1252.9,720.3 1269.8,730.0" fill="none" stroke="#0891b2" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1179.1" cy="902.1" r="4.5" fill="#ffffff" stroke="#0891b2" stroke-width="2.25"/>
-<polyline points="1195.1,911.4 1258.3,874.9 1400.5,957.0 1531.7,881.3 1548.6,891.0" fill="none" stroke="#7c3aed" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1195.1" cy="911.4" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2.25"/>
-<polyline points="1211.1,920.7 1289.1,875.7 1694.1,1109.5 1810.6,1042.3 1827.5,1052.0" fill="none" stroke="#dc2626" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1211.1" cy="920.7" r="4.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.25"/>
-<polyline points="1227.2,929.9 1319.8,876.4 1987.7,1262.0 2089.4,1203.3 2106.3,1213.0" fill="none" stroke="#0d9488" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1227.2" cy="929.9" r="4.5" fill="#ffffff" stroke="#0d9488" stroke-width="2.25"/>
-<polyline points="1243.2,939.2 1350.6,877.2 2281.3,1414.5 2368.3,1364.3 2385.2,1374.0" fill="none" stroke="#4d7c0f" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1243.2" cy="939.2" r="4.5" fill="#ffffff" stroke="#4d7c0f" stroke-width="2.25"/>
-<polyline points="1098.8,855.8 1206.2,793.8 40.0,120.5 127.0,70.3 143.9,80.0" fill="none" stroke="#9333ea" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1098.8" cy="855.8" r="4.5" fill="#ffffff" stroke="#9333ea" stroke-width="2.25"/>
-<polyline points="978.8,983.5 1040.3,948.0 940.8,890.6 1009.6,850.8 1026.5,860.6" fill="none" stroke="#c2410c" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="978.8" cy="983.5" r="4.5" fill="#ffffff" stroke="#c2410c" stroke-width="2.25"/>
-<polygon points="143.9,98.5 313.7,196.5 313.7,170.5 143.9,72.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="370.0,164.0 313.7,196.5 313.7,170.5 370.0,138.0" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="200.2,40.0 370.0,138.0 313.7,170.5 143.9,72.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="251.9" y="98.4" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="253.7" y1="101.7" x2="258.8" y2="101.7" stroke="#4f46e5" stroke-width="1.3"/><circle cx="260.0" cy="101.7" r="1.3" fill="#4f46e5"/><line x1="253.7" y1="105.3" x2="258.8" y2="105.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="260.0" cy="105.3" r="1.3" fill="#4f46e5"/><line x1="253.7" y1="108.8" x2="258.8" y2="108.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="260.0" cy="108.8" r="1.3" fill="#4f46e5"/>
-<text x="313.7" y="211.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">alertmanager-01</text>
-<polygon points="415.0,276.0 584.7,374.0 584.7,348.0 415.0,250.0" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="659.2,331.0 584.7,374.0 584.7,348.0 659.2,305.0" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="489.5,207.0 659.2,305.0 584.7,348.0 415.0,250.0" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="532.0" y="270.7" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="533.9" y1="274.0" x2="538.9" y2="274.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="540.1" cy="274.0" r="1.3" fill="#4f46e5"/><line x1="533.9" y1="277.5" x2="538.9" y2="277.5" stroke="#4f46e5" stroke-width="1.3"/><circle cx="540.1" cy="277.5" r="1.3" fill="#4f46e5"/><line x1="533.9" y1="281.0" x2="538.9" y2="281.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="540.1" cy="281.0" r="1.3" fill="#4f46e5"/>
-<text x="584.7" y="389.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">app-01</text>
-<polygon points="712.0,426.5 881.8,524.5 881.8,498.5 712.0,400.5" fill="#52269c" stroke="#d7dbe2" stroke-width="1"/><polygon points="938.1,492.0 881.8,524.5 881.8,498.5 938.1,466.0" fill="#6630c2" stroke="#d7dbe2" stroke-width="1"/><polygon points="768.3,368.0 938.1,466.0 881.8,498.5 712.0,400.5" fill="#e2d4fb" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="818.6" y="426.2" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="829.5" cy="427.9" r="1.3" fill="#7c3aed"/><rect x="818.6" y="431.6" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="829.5" cy="433.3" r="1.3" fill="#7c3aed"/><rect x="818.6" y="436.9" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="829.5" cy="438.6" r="1.3" fill="#7c3aed"/>
-<text x="881.8" y="539.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">postgres-01</text>
-<polygon points="990.9,587.5 1160.6,685.5 1160.6,659.5 990.9,561.5" fill="#52269c" stroke="#d7dbe2" stroke-width="1"/><polygon points="1216.9,653.0 1160.6,685.5 1160.6,659.5 1216.9,627.0" fill="#6630c2" stroke="#d7dbe2" stroke-width="1"/><polygon points="1047.2,529.0 1216.9,627.0 1160.6,659.5 990.9,561.5" fill="#e2d4fb" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="1097.4" y="587.2" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="1108.3" cy="588.9" r="1.3" fill="#7c3aed"/><rect x="1097.4" y="592.6" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="1108.3" cy="594.3" r="1.3" fill="#7c3aed"/><rect x="1097.4" y="597.9" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="1108.3" cy="599.6" r="1.3" fill="#7c3aed"/>
-<text x="1160.6" y="700.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">mysql-01</text>
-<polygon points="1269.8,748.5 1439.5,846.5 1439.5,820.5 1269.8,722.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="1495.8,814.0 1439.5,846.5 1439.5,820.5 1495.8,788.0" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="1326.0,690.0 1495.8,788.0 1439.5,820.5 1269.8,722.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="1377.7" y="748.4" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="1379.5" y1="751.7" x2="1384.6" y2="751.7" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1385.8" cy="751.7" r="1.3" fill="#4f46e5"/><line x1="1379.5" y1="755.3" x2="1384.6" y2="755.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1385.8" cy="755.3" r="1.3" fill="#4f46e5"/><line x1="1379.5" y1="758.8" x2="1384.6" y2="758.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1385.8" cy="758.8" r="1.3" fill="#4f46e5"/>
-<text x="1439.5" y="861.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">redis-01</text>
-<polygon points="1026.5,879.1 1203.0,980.9 1203.0,954.9 1026.5,853.1" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="1259.3,948.4 1203.0,980.9 1203.0,954.9 1259.3,922.4" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="1082.8,820.6 1259.3,922.4 1203.0,954.9 1026.5,853.1" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="1137.8" y="880.9" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="1139.6" y1="884.2" x2="1144.7" y2="884.2" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1145.9" cy="884.2" r="1.3" fill="#4f46e5"/><line x1="1139.6" y1="887.8" x2="1144.7" y2="887.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1145.9" cy="887.8" r="1.3" fill="#4f46e5"/><line x1="1139.6" y1="891.3" x2="1144.7" y2="891.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1145.9" cy="891.3" r="1.3" fill="#4f46e5"/>
-<text x="1203.0" y="995.9" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">prometheus-01</text>
-<polygon points="1548.6,909.5 1718.4,1007.5 1718.4,981.5 1548.6,883.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="1774.6,975.0 1718.4,1007.5 1718.4,981.5 1774.6,949.0" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="1604.9,851.0 1774.6,949.0 1718.4,981.5 1548.6,883.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="1656.6" y="909.4" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="1658.4" y1="912.7" x2="1663.5" y2="912.7" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1664.7" cy="912.7" r="1.3" fill="#4f46e5"/><line x1="1658.4" y1="916.3" x2="1663.5" y2="916.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1664.7" cy="916.3" r="1.3" fill="#4f46e5"/><line x1="1658.4" y1="919.8" x2="1663.5" y2="919.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1664.7" cy="919.8" r="1.3" fill="#4f46e5"/>
-<text x="1718.4" y="1022.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">nginx-01</text>
-<polygon points="837.6,967.0 1007.4,1065.0 1007.4,1039.0 837.6,941.0" fill="#2f3845" stroke="#d7dbe2" stroke-width="1"/><polygon points="1063.6,1032.5 1007.4,1065.0 1007.4,1039.0 1063.6,1006.5" fill="#3a4656" stroke="#d7dbe2" stroke-width="1"/><polygon points="893.9,908.5 1063.6,1006.5 1007.4,1039.0 837.6,941.0" fill="#d7dade" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="943.2" y="967.4" width="14.9" height="10.1" rx="3" fill="none" stroke="#475569" stroke-width="1.3"/><line x1="950.6" y1="977.5" x2="950.6" y2="980.4" stroke="#475569" stroke-width="1.3"/><line x1="946.9" y1="980.4" x2="954.4" y2="980.4" stroke="#475569" stroke-width="1.3"/>
-<text x="1007.4" y="1080.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">Grafana</text>
-<polygon points="1827.5,1070.5 1997.2,1168.5 1997.2,1142.5 1827.5,1044.5" fill="#09625a" stroke="#d7dbe2" stroke-width="1"/><polygon points="2053.5,1136.0 1997.2,1168.5 1997.2,1142.5 2053.5,1110.0" fill="#0b7970" stroke="#d7dbe2" stroke-width="1"/><polygon points="1883.8,1012.0 2053.5,1110.0 1997.2,1142.5 1827.5,1044.5" fill="#cae7e5" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="1932.4" y="1073.2" width="16.3" height="8.1" rx="3" fill="none" stroke="#0d9488" stroke-width="1.3"/><line x1="1935.3" y1="1075.5" x2="1945.7" y2="1075.5" stroke="#0d9488" stroke-width="1.3"/><path d="M 1945.7,1075.5 l -1.7,-1.2 M 1945.7,1075.5 l -1.7,1.2" stroke="#0d9488" stroke-width="1.3" fill="none"/><line x1="1935.3" y1="1079.0" x2="1945.7" y2="1079.0" stroke="#0d9488" stroke-width="1.3"/><path d="M 1935.3,1079.0 l 1.7,-1.2 M 1935.3,1079.0 l 1.7,1.2" stroke="#0d9488" stroke-width="1.3" fill="none"/>
-<text x="1997.2" y="1183.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">core-switch</text>
-<polygon points="2106.3,1231.5 2276.1,1329.5 2276.1,1303.5 2106.3,1205.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="2332.4,1297.0 2276.1,1329.5 2276.1,1303.5 2332.4,1271.0" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="2162.6,1173.0 2332.4,1271.0 2276.1,1303.5 2106.3,1205.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="2214.3" y="1231.4" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="2216.1" y1="1234.7" x2="2221.2" y2="1234.7" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2222.4" cy="1234.7" r="1.3" fill="#4f46e5"/><line x1="2216.1" y1="1238.3" x2="2221.2" y2="1238.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2222.4" cy="1238.3" r="1.3" fill="#4f46e5"/><line x1="2216.1" y1="1241.8" x2="2221.2" y2="1241.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2222.4" cy="1241.8" r="1.3" fill="#4f46e5"/>
-<text x="2276.1" y="1344.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">blackbox-probe</text>
-<polygon points="2385.2,1392.5 2554.9,1490.5 2554.9,1464.5 2385.2,1366.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="2611.2,1458.0 2554.9,1490.5 2554.9,1464.5 2611.2,1432.0" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="2441.5,1334.0 2611.2,1432.0 2554.9,1464.5 2385.2,1366.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
-<rect x="2493.1" y="1392.4" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="2495.0" y1="1395.7" x2="2500.0" y2="1395.7" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2501.3" cy="1395.7" r="1.3" fill="#4f46e5"/><line x1="2495.0" y1="1399.3" x2="2500.0" y2="1399.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2501.3" cy="1399.3" r="1.3" fill="#4f46e5"/><line x1="2495.0" y1="1402.8" x2="2500.0" y2="1402.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2501.3" cy="1402.8" r="1.3" fill="#4f46e5"/>
-<text x="2554.9" y="1505.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">batch-runner</text>
-<path d="M 426.7,243.3 L 412.8,243.3 L 419.8,231.2 Z" fill="#2563eb"/>
-<path d="M 415.0,257.5 L 401.1,257.8 L 407.8,245.6 Z" fill="#16a34a"/>
-<path d="M 712.0,408.0 L 698.2,408.3 L 704.9,396.1 Z" fill="#db2777"/>
-<path d="M 990.9,569.0 L 977.0,569.3 L 983.7,557.1 Z" fill="#d97706"/>
-<path d="M 1269.8,730.0 L 1255.9,730.3 L 1262.6,718.1 Z" fill="#0891b2"/>
-<path d="M 1548.6,891.0 L 1534.7,891.3 L 1541.4,879.1 Z" fill="#7c3aed"/>
-<path d="M 1827.5,1052.0 L 1813.6,1052.3 L 1820.3,1040.1 Z" fill="#dc2626"/>
-<path d="M 2106.3,1213.0 L 2092.5,1213.3 L 2099.2,1201.1 Z" fill="#0d9488"/>
-<path d="M 2385.2,1374.0 L 2371.3,1374.3 L 2378.0,1362.1 Z" fill="#4d7c0f"/>
+<svg viewBox="0 0 2678 1654" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<rect width="2678" height="1654" fill="#ffffff"/>
+<polyline points="1125.8,871.4 1203.7,826.4 304.1,307.0 420.6,239.8 441.4,251.8" fill="none" stroke="#2563eb" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1125.8" cy="871.4" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.25"/>
+<polyline points="1142.5,881.0 1235.2,827.5 329.3,304.5 412.8,256.3 429.7,266.0" fill="none" stroke="#16a34a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1142.5" cy="881.0" r="4.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.25"/>
+<polyline points="1159.3,890.7 1222.5,854.2 578.7,482.5 709.9,406.8 726.8,416.5" fill="none" stroke="#db2777" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1159.3" cy="890.7" r="4.5" fill="#ffffff" stroke="#db2777" stroke-width="2.25"/>
+<polyline points="1176.1,900.4 1224.6,872.4 846.3,654.0 992.2,569.8 1009.1,579.5" fill="none" stroke="#d97706" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1176.1" cy="900.4" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2.25"/>
+<polyline points="1192.8,910.1 1226.6,890.6 1110.4,823.5 1271.1,730.8 1287.9,740.5" fill="none" stroke="#0891b2" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1192.8" cy="910.1" r="4.5" fill="#ffffff" stroke="#0891b2" stroke-width="2.25"/>
+<polyline points="1209.6,919.8 1272.8,883.3 1418.7,967.5 1549.9,891.8 1566.8,901.5" fill="none" stroke="#7c3aed" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1209.6" cy="919.8" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2.25"/>
+<polyline points="1226.4,929.5 1304.3,884.5 1712.3,1120.0 1828.8,1052.8 1845.7,1062.5" fill="none" stroke="#dc2626" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1226.4" cy="929.5" r="4.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.25"/>
+<polyline points="1243.1,939.1 1335.8,885.6 2005.9,1272.5 2107.6,1213.8 2124.5,1223.5" fill="none" stroke="#0d9488" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1243.1" cy="939.1" r="4.5" fill="#ffffff" stroke="#0d9488" stroke-width="2.25"/>
+<polyline points="1259.9,948.8 1367.3,886.8 2308.1,1430.0 2395.2,1379.8 2412.0,1389.5" fill="none" stroke="#4d7c0f" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1259.9" cy="948.8" r="4.5" fill="#ffffff" stroke="#4d7c0f" stroke-width="2.25"/>
+<polyline points="1109.0,861.7 1216.4,799.7 40.0,120.5 127.0,70.3 143.9,80.0" fill="none" stroke="#9333ea" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1109.0" cy="861.7" r="4.5" fill="#ffffff" stroke="#9333ea" stroke-width="2.25"/>
+<polyline points="992.2,991.3 1053.7,955.8 950.2,896.0 1019.0,856.3 1035.9,866.0" fill="none" stroke="#c2410c" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="992.2" cy="991.3" r="4.5" fill="#ffffff" stroke="#c2410c" stroke-width="2.25"/>
+<polygon points="143.9,98.5 328.4,205.0 328.4,179.0 143.9,72.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="384.7,172.5 328.4,205.0 328.4,179.0 384.7,146.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="200.2,40.0 384.7,146.5 328.4,179.0 143.9,72.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="259.2" y="102.7" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="261.1" y1="106.0" x2="266.1" y2="106.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="267.3" cy="106.0" r="1.3" fill="#4f46e5"/><line x1="261.1" y1="109.5" x2="266.1" y2="109.5" stroke="#4f46e5" stroke-width="1.3"/><circle cx="267.3" cy="109.5" r="1.3" fill="#4f46e5"/><line x1="261.1" y1="113.0" x2="266.1" y2="113.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="267.3" cy="113.0" r="1.3" fill="#4f46e5"/>
+<text x="328.4" y="220.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">alertmanager-01</text>
+<polygon points="429.7,284.5 599.5,382.5 599.5,356.5 429.7,258.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="673.9,339.5 599.5,382.5 599.5,356.5 673.9,313.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="504.2,215.5 673.9,313.5 599.5,356.5 429.7,258.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="546.8" y="279.2" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="548.6" y1="282.5" x2="553.6" y2="282.5" stroke="#4f46e5" stroke-width="1.3"/><circle cx="554.9" cy="282.5" r="1.3" fill="#4f46e5"/><line x1="548.6" y1="286.0" x2="553.6" y2="286.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="554.9" cy="286.0" r="1.3" fill="#4f46e5"/><line x1="548.6" y1="289.5" x2="553.6" y2="289.5" stroke="#4f46e5" stroke-width="1.3"/><circle cx="554.9" cy="289.5" r="1.3" fill="#4f46e5"/>
+<text x="599.5" y="397.5" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">app-01</text>
+<polygon points="726.8,435.0 900.0,535.0 900.0,509.0 726.8,409.0" fill="#52269c" stroke="#d7dbe2" stroke-width="1"/><polygon points="956.3,502.5 900.0,535.0 900.0,509.0 956.3,476.5" fill="#6630c2" stroke="#d7dbe2" stroke-width="1"/><polygon points="783.0,376.5 956.3,476.5 900.0,509.0 726.8,409.0" fill="#e2d4fb" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="835.0" y="435.7" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="845.9" cy="437.4" r="1.3" fill="#7c3aed"/><rect x="835.0" y="441.1" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="845.9" cy="442.8" r="1.3" fill="#7c3aed"/><rect x="835.0" y="446.4" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="845.9" cy="448.1" r="1.3" fill="#7c3aed"/>
+<text x="900.0" y="550.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">postgres-01</text>
+<polygon points="1009.1,598.0 1178.8,696.0 1178.8,670.0 1009.1,572.0" fill="#52269c" stroke="#d7dbe2" stroke-width="1"/><polygon points="1235.1,663.5 1178.8,696.0 1178.8,670.0 1235.1,637.5" fill="#6630c2" stroke="#d7dbe2" stroke-width="1"/><polygon points="1065.4,539.5 1235.1,637.5 1178.8,670.0 1009.1,572.0" fill="#e2d4fb" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="1115.6" y="597.7" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="1126.5" cy="599.4" r="1.3" fill="#7c3aed"/><rect x="1115.6" y="603.1" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="1126.5" cy="604.8" r="1.3" fill="#7c3aed"/><rect x="1115.6" y="608.4" width="13.0" height="3.4" rx="3" fill="none" stroke="#7c3aed" stroke-width="1.3"/><circle cx="1126.5" cy="610.1" r="1.3" fill="#7c3aed"/>
+<text x="1178.8" y="711.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">mysql-01</text>
+<polygon points="1287.9,759.0 1457.7,857.0 1457.7,831.0 1287.9,733.0" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="1514.0,824.5 1457.7,857.0 1457.7,831.0 1514.0,798.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="1344.2,700.5 1514.0,798.5 1457.7,831.0 1287.9,733.0" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="1395.9" y="758.9" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="1397.7" y1="762.2" x2="1402.8" y2="762.2" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1404.0" cy="762.2" r="1.3" fill="#4f46e5"/><line x1="1397.7" y1="765.8" x2="1402.8" y2="765.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1404.0" cy="765.8" r="1.3" fill="#4f46e5"/><line x1="1397.7" y1="769.3" x2="1402.8" y2="769.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1404.0" cy="769.3" r="1.3" fill="#4f46e5"/>
+<text x="1457.7" y="872.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">redis-01</text>
+<polygon points="1035.9,884.5 1220.4,991.0 1220.4,965.0 1035.9,858.5" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="1276.7,958.5 1220.4,991.0 1220.4,965.0 1276.7,932.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="1092.2,826.0 1276.7,932.5 1220.4,965.0 1035.9,858.5" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="1151.2" y="888.7" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="1153.1" y1="892.0" x2="1158.1" y2="892.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1159.3" cy="892.0" r="1.3" fill="#4f46e5"/><line x1="1153.1" y1="895.5" x2="1158.1" y2="895.5" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1159.3" cy="895.5" r="1.3" fill="#4f46e5"/><line x1="1153.1" y1="899.0" x2="1158.1" y2="899.0" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1159.3" cy="899.0" r="1.3" fill="#4f46e5"/>
+<text x="1220.4" y="1006.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">prometheus-01</text>
+<polygon points="1566.8,920.0 1736.5,1018.0 1736.5,992.0 1566.8,894.0" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="1792.8,985.5 1736.5,1018.0 1736.5,992.0 1792.8,959.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="1623.1,861.5 1792.8,959.5 1736.5,992.0 1566.8,894.0" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="1674.7" y="919.9" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="1676.6" y1="923.2" x2="1681.6" y2="923.2" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1682.9" cy="923.2" r="1.3" fill="#4f46e5"/><line x1="1676.6" y1="926.8" x2="1681.6" y2="926.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1682.9" cy="926.8" r="1.3" fill="#4f46e5"/><line x1="1676.6" y1="930.3" x2="1681.6" y2="930.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="1682.9" cy="930.3" r="1.3" fill="#4f46e5"/>
+<text x="1736.5" y="1033.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">nginx-01</text>
+<polygon points="851.0,974.8 1020.8,1072.8 1020.8,1046.8 851.0,948.8" fill="#2f3845" stroke="#d7dbe2" stroke-width="1"/><polygon points="1077.1,1040.3 1020.8,1072.8 1020.8,1046.8 1077.1,1014.3" fill="#3a4656" stroke="#d7dbe2" stroke-width="1"/><polygon points="907.3,916.3 1077.1,1014.3 1020.8,1046.8 851.0,948.8" fill="#d7dade" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="956.6" y="975.1" width="14.9" height="10.1" rx="3" fill="none" stroke="#475569" stroke-width="1.3"/><line x1="964.0" y1="985.3" x2="964.0" y2="988.1" stroke="#475569" stroke-width="1.3"/><line x1="960.3" y1="988.1" x2="967.8" y2="988.1" stroke="#475569" stroke-width="1.3"/>
+<text x="1020.8" y="1087.8" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">Grafana</text>
+<polygon points="1845.7,1081.0 2015.4,1179.0 2015.4,1153.0 1845.7,1055.0" fill="#09625a" stroke="#d7dbe2" stroke-width="1"/><polygon points="2071.7,1146.5 2015.4,1179.0 2015.4,1153.0 2071.7,1120.5" fill="#0b7970" stroke="#d7dbe2" stroke-width="1"/><polygon points="1902.0,1022.5 2071.7,1120.5 2015.4,1153.0 1845.7,1055.0" fill="#cae7e5" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="1950.6" y="1083.7" width="16.3" height="8.1" rx="3" fill="none" stroke="#0d9488" stroke-width="1.3"/><line x1="1953.5" y1="1086.0" x2="1963.9" y2="1086.0" stroke="#0d9488" stroke-width="1.3"/><path d="M 1963.9,1086.0 l -1.7,-1.2 M 1963.9,1086.0 l -1.7,1.2" stroke="#0d9488" stroke-width="1.3" fill="none"/><line x1="1953.5" y1="1089.5" x2="1963.9" y2="1089.5" stroke="#0d9488" stroke-width="1.3"/><path d="M 1953.5,1089.5 l 1.7,-1.2 M 1953.5,1089.5 l 1.7,1.2" stroke="#0d9488" stroke-width="1.3" fill="none"/>
+<text x="2015.4" y="1194.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">core-switch</text>
+<polygon points="2124.5,1242.0 2302.9,1345.0 2302.9,1319.0 2124.5,1216.0" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="2359.2,1312.5 2302.9,1345.0 2302.9,1319.0 2359.2,1286.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="2180.8,1183.5 2359.2,1286.5 2302.9,1319.0 2124.5,1216.0" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="2236.8" y="1244.4" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="2238.6" y1="1247.7" x2="2243.7" y2="1247.7" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2244.9" cy="1247.7" r="1.3" fill="#4f46e5"/><line x1="2238.6" y1="1251.3" x2="2243.7" y2="1251.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2244.9" cy="1251.3" r="1.3" fill="#4f46e5"/><line x1="2238.6" y1="1254.8" x2="2243.7" y2="1254.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2244.9" cy="1254.8" r="1.3" fill="#4f46e5"/>
+<text x="2302.9" y="1360.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">blackbox-probe</text>
+<polygon points="2412.0,1408.0 2581.8,1506.0 2581.8,1480.0 2412.0,1382.0" fill="#342e97" stroke="#d7dbe2" stroke-width="1"/><polygon points="2638.1,1473.5 2581.8,1506.0 2581.8,1480.0 2638.1,1447.5" fill="#4139bc" stroke="#d7dbe2" stroke-width="1"/><polygon points="2468.3,1349.5 2638.1,1447.5 2581.8,1480.0 2412.0,1382.0" fill="#d8d6f9" stroke="#d7dbe2" stroke-width="1"/>
+<rect x="2520.0" y="1407.9" width="10.1" height="13.7" rx="3" fill="none" stroke="#4f46e5" stroke-width="1.3"/><line x1="2521.8" y1="1411.2" x2="2526.9" y2="1411.2" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2528.1" cy="1411.2" r="1.3" fill="#4f46e5"/><line x1="2521.8" y1="1414.8" x2="2526.9" y2="1414.8" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2528.1" cy="1414.8" r="1.3" fill="#4f46e5"/><line x1="2521.8" y1="1418.3" x2="2526.9" y2="1418.3" stroke="#4f46e5" stroke-width="1.3"/><circle cx="2528.1" cy="1418.3" r="1.3" fill="#4f46e5"/>
+<text x="2581.8" y="1521.0" font-size="10" text-anchor="middle" fill="#1f2430" font-weight="600">batch-runner</text>
+<path d="M 441.4,251.8 L 427.5,251.8 L 434.5,239.7 Z" fill="#2563eb"/>
+<path d="M 429.7,266.0 L 415.8,266.3 L 422.5,254.1 Z" fill="#16a34a"/>
+<path d="M 726.8,416.5 L 712.9,416.8 L 719.6,404.6 Z" fill="#db2777"/>
+<path d="M 1009.1,579.5 L 995.2,579.8 L 1001.9,567.6 Z" fill="#d97706"/>
+<path d="M 1287.9,740.5 L 1274.1,740.8 L 1280.8,728.6 Z" fill="#0891b2"/>
+<path d="M 1566.8,901.5 L 1552.9,901.8 L 1559.6,889.6 Z" fill="#7c3aed"/>
+<path d="M 1845.7,1062.5 L 1831.8,1062.8 L 1838.5,1050.6 Z" fill="#dc2626"/>
+<path d="M 2124.5,1223.5 L 2110.7,1223.8 L 2117.3,1211.6 Z" fill="#0d9488"/>
+<path d="M 2412.0,1389.5 L 2398.2,1389.8 L 2404.9,1377.6 Z" fill="#4d7c0f"/>
 <path d="M 143.9,80.0 L 130.1,80.3 L 136.7,68.1 Z" fill="#9333ea"/>
-<path d="M 1026.5,860.6 L 1012.6,860.9 L 1019.3,848.7 Z" fill="#c2410c"/>
-<path d="M 735.9,556.3 L 742.9,556.3 L 739.4,562.3 Z" fill="#2563eb"/>
-<text transform="rotate(30.0 741.1 559.3)" x="741.1" y="555.3" font-size="8.5" text-anchor="middle" fill="#2563eb" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">node_exporter · tcp/9100</text>
-<path d="M 763.9,555.4 L 770.8,555.4 L 767.3,561.4 Z" fill="#16a34a"/>
-<text transform="rotate(30.0 769.1 558.4)" x="769.1" y="554.4" font-size="8.5" text-anchor="middle" fill="#16a34a" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">cAdvisor · tcp/8080</text>
-<path d="M 881.9,657.6 L 888.8,657.5 L 885.3,663.6 Z" fill="#db2777"/>
-<text transform="rotate(30.0 887.1 660.6)" x="887.1" y="656.6" font-size="8.5" text-anchor="middle" fill="#db2777" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">postgres_exporter · tcp/9187</text>
-<path d="M 1014.6,751.2 L 1021.5,751.2 L 1018.1,757.2 Z" fill="#d97706"/>
-<text transform="rotate(30.0 1019.8 754.2)" x="1019.8" y="750.2" font-size="8.5" text-anchor="middle" fill="#d97706" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">mysqld_exporter · tcp/9104</text>
-<path d="M 1177.7,763.6 L 1174.3,769.6 L 1170.8,763.6 Z" fill="#0891b2"/>
-<text transform="rotate(-30.0 1172.5 766.6)" x="1172.5" y="762.6" font-size="8.5" text-anchor="middle" fill="#0891b2" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">redis_exporter · tcp/9121</text>
-<path d="M 1334.6,918.9 L 1327.7,919.0 L 1331.2,912.9 Z" fill="#7c3aed"/>
-<text transform="rotate(30.0 1329.4 915.9)" x="1329.4" y="911.9" font-size="8.5" text-anchor="middle" fill="#7c3aed" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">nginx_exporter · tcp/9113</text>
-<path d="M 1496.8,995.6 L 1489.9,995.6 L 1493.3,989.6 Z" fill="#dc2626"/>
-<text transform="rotate(30.0 1491.6 992.6)" x="1491.6" y="988.6" font-size="8.5" text-anchor="middle" fill="#dc2626" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">snmp_exporter · tcp/9116</text>
-<path d="M 1659.0,1072.2 L 1652.0,1072.2 L 1655.5,1066.2 Z" fill="#0d9488"/>
-<text transform="rotate(30.0 1653.8 1069.2)" x="1653.8" y="1065.2" font-size="8.5" text-anchor="middle" fill="#0d9488" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">blackbox_exporter · tcp/9115</text>
-<path d="M 1821.1,1148.8 L 1814.2,1148.9 L 1817.7,1142.8 Z" fill="#4d7c0f"/>
-<text transform="rotate(30.0 1815.9 1145.8)" x="1815.9" y="1141.8" font-size="8.5" text-anchor="middle" fill="#4d7c0f" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">Pushgateway · tcp/9091</text>
-<path d="M 617.9,454.2 L 624.8,454.1 L 621.4,460.2 Z" fill="#9333ea"/>
-<text transform="rotate(30.0 623.1 457.2)" x="623.1" y="453.2" font-size="8.5" text-anchor="middle" fill="#9333ea" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">Alertmanager · tcp/9093</text>
-<path d="M 985.3,916.3 L 992.2,916.3 L 988.8,922.3 Z" fill="#c2410c"/>
-<text transform="rotate(30.0 990.5 919.3)" x="990.5" y="915.3" font-size="8.5" text-anchor="middle" fill="#c2410c" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">Prometheus HTTP API · tcp/9090</text>
-<text x="18" y="1576.5" font-size="11" fill="#6b7280" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1">SERVICES</text>
-<line x1="100.0" y1="1573.0" x2="120.0" y2="1573.0" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
-<text x="126.0" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9100 · node_exporter</text>
-<line x1="286.4" y1="1573.0" x2="306.4" y2="1573.0" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round"/>
-<text x="312.4" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/8080 · cAdvisor</text>
-<line x1="442.3" y1="1573.0" x2="462.3" y2="1573.0" stroke="#db2777" stroke-width="3.2" stroke-linecap="round"/>
-<text x="468.3" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9187 · postgres_exporter</text>
-<line x1="653.1" y1="1573.0" x2="673.1" y2="1573.0" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
-<text x="679.1" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9104 · mysqld_exporter</text>
-<line x1="851.7" y1="1573.0" x2="871.7" y2="1573.0" stroke="#0891b2" stroke-width="3.2" stroke-linecap="round"/>
-<text x="877.7" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9121 · redis_exporter</text>
-<line x1="1044.2" y1="1573.0" x2="1064.2" y2="1573.0" stroke="#7c3aed" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1070.2" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9113 · nginx_exporter</text>
-<line x1="1236.7" y1="1573.0" x2="1256.7" y2="1573.0" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1262.7" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9116 · snmp_exporter</text>
-<line x1="1423.1" y1="1573.0" x2="1443.1" y2="1573.0" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1449.1" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9115 · blackbox_exporter</text>
-<line x1="1633.9" y1="1573.0" x2="1653.9" y2="1573.0" stroke="#4d7c0f" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1659.9" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9091 · Pushgateway</text>
-<line x1="1808.1" y1="1573.0" x2="1828.1" y2="1573.0" stroke="#9333ea" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1834.1" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9093 · Alertmanager</text>
-<line x1="1988.4" y1="1573.0" x2="2008.4" y2="1573.0" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
-<text x="2014.4" y="1576.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9090 · Prometheus HTTP API</text>
-<text x="18" y="1598.5" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">○ OPENS THE CONNECTION · ▶ DIRECTION OF TRAFFIC · ARROWHEAD LANDS ON THE LISTENING PORT</text>
+<path d="M 1035.9,866.0 L 1022.1,866.3 L 1028.8,854.1 Z" fill="#c2410c"/>
+<path d="M 748.7,563.7 L 755.7,563.7 L 752.2,569.7 Z" fill="#2563eb"/>
+<text transform="rotate(30.0 753.9 566.7)" x="753.9" y="562.7" font-size="8.5" text-anchor="middle" fill="#2563eb" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">node_exporter · tcp/9100</text>
+<path d="M 777.0,563.0 L 784.0,563.0 L 780.5,569.0 Z" fill="#16a34a"/>
+<text transform="rotate(30.0 782.2 566.0)" x="782.2" y="562.0" font-size="8.5" text-anchor="middle" fill="#16a34a" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">cAdvisor · tcp/8080</text>
+<path d="M 895.4,665.4 L 902.3,665.3 L 898.9,671.4 Z" fill="#db2777"/>
+<text transform="rotate(30.0 900.6 668.4)" x="900.6" y="664.4" font-size="8.5" text-anchor="middle" fill="#db2777" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">postgres_exporter · tcp/9187</text>
+<path d="M 1030.2,760.2 L 1037.2,760.2 L 1033.7,766.2 Z" fill="#d97706"/>
+<text transform="rotate(30.0 1035.4 763.2)" x="1035.4" y="759.2" font-size="8.5" text-anchor="middle" fill="#d97706" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">mysqld_exporter · tcp/9104</text>
+<path d="M 1195.9,774.1 L 1192.5,780.1 L 1189.0,774.1 Z" fill="#0891b2"/>
+<text transform="rotate(-30.0 1190.7 777.1)" x="1190.7" y="773.1" font-size="8.5" text-anchor="middle" fill="#0891b2" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">redis_exporter · tcp/9121</text>
+<path d="M 1351.0,928.4 L 1344.0,928.4 L 1347.5,922.4 Z" fill="#7c3aed"/>
+<text transform="rotate(30.0 1345.8 925.4)" x="1345.8" y="921.4" font-size="8.5" text-anchor="middle" fill="#7c3aed" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">nginx_exporter · tcp/9113</text>
+<path d="M 1513.5,1005.2 L 1506.6,1005.2 L 1510.0,999.2 Z" fill="#dc2626"/>
+<text transform="rotate(30.0 1508.3 1002.2)" x="1508.3" y="998.2" font-size="8.5" text-anchor="middle" fill="#dc2626" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">snmp_exporter · tcp/9116</text>
+<path d="M 1676.0,1082.1 L 1669.1,1082.1 L 1672.6,1076.1 Z" fill="#0d9488"/>
+<text transform="rotate(30.0 1670.8 1079.1)" x="1670.8" y="1075.1" font-size="8.5" text-anchor="middle" fill="#0d9488" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">blackbox_exporter · tcp/9115</text>
+<path d="M 1842.9,1161.4 L 1836.0,1161.4 L 1839.5,1155.4 Z" fill="#4d7c0f"/>
+<text transform="rotate(30.0 1837.7 1158.4)" x="1837.7" y="1154.4" font-size="8.5" text-anchor="middle" fill="#4d7c0f" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">Pushgateway · tcp/9091</text>
+<path d="M 623.0,457.1 L 629.9,457.1 L 626.4,463.1 Z" fill="#9333ea"/>
+<text transform="rotate(30.0 628.2 460.1)" x="628.2" y="456.1" font-size="8.5" text-anchor="middle" fill="#9333ea" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">Alertmanager · tcp/9093</text>
+<path d="M 996.7,922.9 L 1003.7,922.9 L 1000.2,928.9 Z" fill="#c2410c"/>
+<text transform="rotate(30.0 1001.9 925.9)" x="1001.9" y="921.9" font-size="8.5" text-anchor="middle" fill="#c2410c" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">Prometheus HTTP API · tcp/9090</text>
+<text x="18" y="1592.0" font-size="11" fill="#6b7280" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1">SERVICES</text>
+<line x1="106.0" y1="1588.5" x2="126.0" y2="1588.5" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
+<text x="132.0" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9100 · node_exporter</text>
+<line x1="292.4" y1="1588.5" x2="312.4" y2="1588.5" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round"/>
+<text x="318.4" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/8080 · cAdvisor</text>
+<line x1="448.3" y1="1588.5" x2="468.3" y2="1588.5" stroke="#db2777" stroke-width="3.2" stroke-linecap="round"/>
+<text x="474.3" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9187 · postgres_exporter</text>
+<line x1="659.1" y1="1588.5" x2="679.1" y2="1588.5" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
+<text x="685.1" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9104 · mysqld_exporter</text>
+<line x1="857.7" y1="1588.5" x2="877.7" y2="1588.5" stroke="#0891b2" stroke-width="3.2" stroke-linecap="round"/>
+<text x="883.7" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9121 · redis_exporter</text>
+<line x1="1050.2" y1="1588.5" x2="1070.2" y2="1588.5" stroke="#7c3aed" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1076.2" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9113 · nginx_exporter</text>
+<line x1="1242.7" y1="1588.5" x2="1262.7" y2="1588.5" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1268.7" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9116 · snmp_exporter</text>
+<line x1="1429.1" y1="1588.5" x2="1449.1" y2="1588.5" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1455.1" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9115 · blackbox_exporter</text>
+<line x1="1639.9" y1="1588.5" x2="1659.9" y2="1588.5" stroke="#4d7c0f" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1665.9" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9091 · Pushgateway</text>
+<line x1="1814.1" y1="1588.5" x2="1834.1" y2="1588.5" stroke="#9333ea" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1840.1" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9093 · Alertmanager</text>
+<line x1="1994.4" y1="1588.5" x2="2014.4" y2="1588.5" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
+<text x="2020.4" y="1592.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tcp/9090 · Prometheus HTTP API</text>
+<text x="18" y="1616.0" font-size="10" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">○ OPENS THE CONNECTION · ▶ DIRECTION OF TRAFFIC · ARROWHEAD LANDS ON THE LISTENING PORT</text>
 <text x="18" y="24" font-size="12.5" fill="#1f2430" font-weight="700" letter-spacing="0.4">Prometheus — Scrape Topology</text>
 <text x="18" y="39" font-size="9.5" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1">TRAFFIC · L4 FLOWS · 11 FLOWS · 11 SERVICES · ISOMETRIC</text>
 </svg>

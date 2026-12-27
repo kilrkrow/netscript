@@ -72,9 +72,19 @@ type Frame =
   | { kind: "segment"; segment: Segment }
   | { kind: "bond"; bond: Bond };
 
+/** Reject leftovers after a quoted name: a misspelled option would otherwise vanish silently. */
+function checkOptions(rest: string, options: string[], ln: number): void {
+  const words = rest.split(/\s+/).filter(Boolean);
+  for (let k = 0; k < words.length; k += 2) {
+    if (!options.includes(words[k])) throw new Error(`line ${ln}: unexpected "${words[k]}" (have: ${options.join(", ")})`);
+    if (words[k + 1] === undefined) throw new Error(`line ${ln}: "${words[k]}" needs a value`);
+  }
+}
+
 export function parseNet(src: string): NetModel {
   const lines = src.split(/\r?\n/);
   const model: NetModel = { title: "Untitled", devices: [], links: [], racks: [] };
+  const lineOf = new Map<object, number>();   // for errors found after parsing
   let i = 0;
 
   // ---- frontmatter ----
@@ -82,11 +92,16 @@ export function parseNet(src: string): NetModel {
     i = 1;
     for (; i < lines.length && lines[i].trim() !== "---"; i++) {
       const m = lines[i].match(/^\s*([\w-]+)\s*:\s*(.*)$/);
-      if (!m) continue;
+      if (!m) {
+        if (!lines[i].trim() || lines[i].trim().startsWith("#")) continue;
+        throw new Error(`line ${i + 1}: expected "title: ..." or "theme: ..." before the closing "---" → ${lines[i].trim()}`);
+      }
       const key = m[1].toLowerCase(), val = m[2].trim();
       if (key === "title") model.title = val;
       else if (key === "theme") model.theme = val;
+      else throw new Error(`line ${i + 1}: unknown setting "${m[1]}" (have: title, theme)`);
     }
+    if (i >= lines.length) throw new Error('line 1: the opening "---" has no closing "---"');
     i++; // consume closing ---
   }
 
@@ -130,6 +145,7 @@ export function parseNet(src: string): NetModel {
       if (!m) throw new Error(`line ${ln}: expected "port <id> \\"<name>\\"" or "service <id> \\"<name>\\" <proto>/<port>" inside device block → ${header}`);
       const [, id, name, rest] = m;
       if (tf.dev.ports!.some((p) => p.id === id)) throw new Error(`line ${ln}: duplicate port "${id}" on device "${tf.dev.id}"`);
+      checkOptions(rest, ["speed", "media", "addr"], ln);
       const port: Port = { id, name };
       const sm = rest.match(/\bspeed\s+(\S+)/);
       if (sm) { if (!SPEEDS.has(sm[1].toUpperCase())) throw new Error(`line ${ln}: unknown speed "${sm[1]}"`); port.speed = sm[1].toUpperCase() as Speed; }
@@ -153,6 +169,7 @@ export function parseNet(src: string): NetModel {
         ...(m[2]?.includes("tagged") ? { tagged: true } : {}),
         ...(m[3] ? { addr: m[3] } : {}),
       });
+      lineOf.set(tf.vlan.members.at(-1)!, ln);
       continue;
     }
     if (tf?.kind === "segment") {
@@ -164,6 +181,7 @@ export function parseNet(src: string): NetModel {
         ...(port ? { port } : {}),
         ...(m[2] ? { addr: m[2] } : {}),
       });
+      lineOf.set(tf.segment.members.at(-1)!, ln);
       continue;
     }
     if (tf?.kind === "bond") {
@@ -220,6 +238,7 @@ export function parseNet(src: string): NetModel {
       if (model.bonds.some((b) => b.id === id)) throw new Error(`line ${ln}: duplicate bond "${id}"`);
       const bond: Bond = { id, device: m[2], memberPorts: [], ...(m[3] ? { mode: m[3] } : {}) };
       model.bonds.push(bond);
+      lineOf.set(bond, ln);
       stack.push({ kind: "bond", bond });
       continue;
     }
@@ -248,6 +267,7 @@ export function parseNet(src: string): NetModel {
       }
       if (label) flow.label = label;
       (model.flows ??= []).push(flow);
+      lineOf.set(flow, ln);
       continue;
     }
 
@@ -262,6 +282,7 @@ export function parseNet(src: string): NetModel {
       if (aPort) link.aPort = aPort;
       if (bPort) link.bPort = bPort;
       model.links.push(link);
+      lineOf.set(link, ln);
       continue;
     }
 
@@ -271,6 +292,7 @@ export function parseNet(src: string): NetModel {
       const id = m[1], kindRaw = m[2].toLowerCase(), label = m[3], rest = m[4];
       if (model.devices.some((d) => d.id === id)) throw new Error(`line ${ln}: duplicate device id "${id}"`);
       if (!KINDS.has(kindRaw)) throw new Error(`line ${ln}: unknown kind "${m[2]}"`);
+      checkOptions(rest, ["tier", "mgmt"], ln);
       const kind = kindRaw as Kind;
       const dev: Device = { id, kind, label, tier: "host" };
       const tm = rest.match(/\btier\s+(\S+)/);
@@ -294,7 +316,7 @@ export function parseNet(src: string): NetModel {
 
   if (stack.length) throw new Error(`unexpected end of file: unclosed "${stack[stack.length - 1].kind}" block`);
 
-  validateModel(model);
+  validateModel(model, lineOf);
   return model;
 }
 
@@ -302,16 +324,18 @@ export function parseNet(src: string): NetModel {
  * Cross-reference validation shared by the parser and by callers that build a
  * NetModel directly (e.g. the MCP `compile_net` tool) — links/vlan-members/
  * bond-members must resolve to real devices and, where a port id is given, a
- * real port on that device. Throws on the first problem found.
+ * real port on that device. Throws on the first problem found, with its line
+ * number when `lineOf` has one for the offending link, member, bond or flow.
  */
-export function validateModel(model: NetModel): void {
+export function validateModel(model: NetModel, lineOf?: Map<object, number>): void {
+  const at = (item: object): string => (lineOf?.has(item) ? `line ${lineOf.get(item)}: ` : "");
   const devById = new Map(model.devices.map((d) => [d.id, d]));
   const hasPort = (devId: string, portId?: string) => !portId || !!devById.get(devId)?.ports?.some((p) => p.id === portId);
   for (const l of model.links) {
-    if (!devById.has(l.a)) throw new Error(`link references unknown device "${l.a}"`);
-    if (!devById.has(l.b)) throw new Error(`link references unknown device "${l.b}"`);
-    if (!hasPort(l.a, l.aPort)) throw new Error(`link references unknown port "${l.a}.${l.aPort}"`);
-    if (!hasPort(l.b, l.bPort)) throw new Error(`link references unknown port "${l.b}.${l.bPort}"`);
+    if (!devById.has(l.a)) throw new Error(`${at(l)}link references unknown device "${l.a}"`);
+    if (!devById.has(l.b)) throw new Error(`${at(l)}link references unknown device "${l.b}"`);
+    if (!hasPort(l.a, l.aPort)) throw new Error(`${at(l)}link references unknown port "${l.a}.${l.aPort}"`);
+    if (!hasPort(l.b, l.bPort)) throw new Error(`${at(l)}link references unknown port "${l.b}.${l.bPort}"`);
   }
   // Ports are optional on vlan/segment members. When a port id is given AND the
   // device declares a ports list, it must resolve; freeform labels on port-less
@@ -324,26 +348,26 @@ export function validateModel(model: NetModel): void {
   };
   for (const v of model.vlans ?? []) {
     for (const mem of v.members) {
-      if (!devById.has(mem.device)) throw new Error(`vlan ${v.id}: unknown device "${mem.device}"`);
-      if (!portOk(mem.device, mem.port)) throw new Error(`vlan ${v.id}: unknown port "${mem.device}.${mem.port}"`);
+      if (!devById.has(mem.device)) throw new Error(`${at(mem)}vlan ${v.id}: unknown device "${mem.device}"`);
+      if (!portOk(mem.device, mem.port)) throw new Error(`${at(mem)}vlan ${v.id}: unknown port "${mem.device}.${mem.port}"`);
     }
   }
   for (const s of model.segments ?? []) {
     for (const mem of s.members) {
-      if (!devById.has(mem.device)) throw new Error(`segment "${s.id}": unknown device "${mem.device}"`);
-      if (!portOk(mem.device, mem.port)) throw new Error(`segment "${s.id}": unknown port "${mem.device}.${mem.port}"`);
+      if (!devById.has(mem.device)) throw new Error(`${at(mem)}segment "${s.id}": unknown device "${mem.device}"`);
+      if (!portOk(mem.device, mem.port)) throw new Error(`${at(mem)}segment "${s.id}": unknown port "${mem.device}.${mem.port}"`);
     }
   }
   for (const b of model.bonds ?? []) {
-    if (!devById.has(b.device)) throw new Error(`bond "${b.id}": unknown device "${b.device}"`);
-    for (const p of b.memberPorts) if (!hasPort(b.device, p)) throw new Error(`bond "${b.id}": unknown port "${b.device}.${p}"`);
+    if (!devById.has(b.device)) throw new Error(`${at(b)}bond "${b.id}": unknown device "${b.device}"`);
+    for (const p of b.memberPorts) if (!hasPort(b.device, p)) throw new Error(`${at(b)}bond "${b.id}": unknown port "${b.device}.${p}"`);
   }
   for (const f of model.flows ?? []) {
-    if (!devById.has(f.from)) throw new Error(`flow references unknown device "${f.from}"`);
-    if (!devById.has(f.to)) throw new Error(`flow references unknown device "${f.to}"`);
-    if (f.from === f.to) throw new Error(`flow "${f.from}" targets itself`);
+    if (!devById.has(f.from)) throw new Error(`${at(f)}flow references unknown device "${f.from}"`);
+    if (!devById.has(f.to)) throw new Error(`${at(f)}flow references unknown device "${f.to}"`);
+    if (f.from === f.to) throw new Error(`${at(f)}flow "${f.from}" targets itself`);
     if (f.toService && !devById.get(f.to)!.services?.some((s) => s.id === f.toService))
-      throw new Error(`flow references unknown service "${f.to}.${f.toService}"`);
-    if (!f.toService && !f.proto) throw new Error(`flow ${f.from} -> ${f.to} has neither a service nor a protocol`);
+      throw new Error(`${at(f)}flow references unknown service "${f.to}.${f.toService}"`);
+    if (!f.toService && !f.proto) throw new Error(`${at(f)}flow ${f.from} -> ${f.to} has neither a service nor a protocol`);
   }
 }

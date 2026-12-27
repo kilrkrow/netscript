@@ -44,12 +44,12 @@ node src/cli.ts --example <name> [options]
 
 Options:
   --projection flat|iso    rendering projection (default: flat)
-  --theme clean|blueprint  colour theme (default: clean)
+  --theme <name>           clean or blueprint, each also as -logical or -hybrid (default: clean)
   --view topology|traffic  which layer to show (default: topology)
-  -o <path>                output file (default: stdout)
+  -o <path>                output file (default: netscript.svg)
 ```
 
-Bundled examples: `three-rack`, `homelab`, `sql-traffic`.
+Bundled examples: `three-rack`, `homelab-logical`.
 
 ## MCP server
 

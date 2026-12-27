@@ -42,6 +42,7 @@ src/traffic.ts         L4 flow layer: layoutTraffic() geometry + flat renderer
 src/iso.ts               isometric PROJECTION of either scene (topology or traffic)
 src/views.ts            view x projection dispatcher — renderView()
 src/logical.ts        VLAN/bond/port/segment projection helpers consumed by render.ts
+src/labels.ts          label placement: keeps small text off cards and other text
 src/tube.ts            Ethernet tube layout + Visio-style port/IP callout SVG
 src/themes.ts          palette/typography tokens (clean, blueprint, *-logical, *-hybrid)
 src/glyphs.ts           vendor-neutral device glyphs + per-kind colours
@@ -119,6 +120,8 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
   a level, or going down) goes round the cards in an outer channel, takes a
   second lane in the band it leaves through, and the canvas grows to fit. The
   bottom level needs a band too: replies land there.
+- Devices with no flows and no services are left out of the traffic view
+  (`TrafficLayout.devices`). A declared service that nobody reaches stays.
 - Placement is derived from the flow graph (longest-path layering over inbound
   edges), NOT from `tier`. Cycles are removed by DFS back-edge detection first:
   one documented reverse ping forms a 2-cycle that a naive guard resolves by
@@ -161,7 +164,8 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
   3. Tube carries the class C CIDR; callouts show **last octet only** (`.198`).
   4. Multi-segment **bus bands**: hosts(seg0) → tube0 → hosts(seg1) → tube1
      so drops never cross another tube (iot clients sit *under* the iot bus).
-  5. Pure vertical drops from device edge. Hosts + edge gateways drop; core/ToR
+  5. Vertical drops from the device edge, beside (never along) its cables. Only
+     when other cards fill the way does a drop step out and go round them. Hosts + edge gateways drop; core/ToR
      fabric members do not (unless the segment has no hosts).
   6. Ports already on a segment callout are **not** also L1 port chips.
 - Geometry here does not show up in types OR in a glance at the SVG. When
@@ -187,6 +191,10 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
 - **Line-jumps** are added only where a horizontal segment is crossed by a
   *foreign* vertical. Keep this sparse — jump-noise was the failure mode of the
   original prototype.
+- **Every label goes through `LabelSpace` (`src/labels.ts`).** Speeds, port names,
+  bond names, VLAN pills and address callouts offer candidate positions and take
+  the first clear one. Don't draw a label at a fixed spot: it will be hidden in
+  somebody's diagram. `test/labels.test.ts` checks this on random models.
 - Bonds draw as an offset parallel pair (`offsetPts`) plus a `LAG` tag. The
   offset is sideways to the direction of travel, so the pair never swaps sides.
 - A model may have no `core`/`tor`/`edge` at all, or several of each in one

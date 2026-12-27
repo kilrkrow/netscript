@@ -24,7 +24,7 @@ import { resolveTheme } from "./themes.ts";
 import { GLYPH, KIND_COLOR } from "./glyphs.ts";
 import { layoutModel, type Zone } from "./layout.ts";
 import { buildRoutes, offsetPts } from "./router.ts";
-import { layoutTraffic, arrowHead, approachRef, labelAlong, labelSegment, ARROW, ARROW_MID } from "./traffic.ts";
+import { layoutTraffic, trafficFooter, plural, arrowHead, approachRef, labelAlong, labelSegment, ARROW, ARROW_MID } from "./traffic.ts";
 
 const COS30 = Math.cos(Math.PI / 6);
 const SIN30 = 0.5;
@@ -144,6 +144,9 @@ function rayHitPolygon(A: Pt, B: Pt, poly: Pt[]): Pt | null {
   return hit;
 }
 
+/** Canvas width the header text needs. */
+const headerW = (title: string, tag: string): number => 36 + Math.max(8 * title.length, 7.4 * tag.length);
+
 function header(S: Theme, title: string, tag: string): string[] {
   return [
     `<text x="18" y="24" font-size="12.5" fill="${S.text}" font-weight="700" letter-spacing="0.4">${esc(title)}</text>`,
@@ -175,6 +178,8 @@ export function renderModelIso(m: NetModel, themeName: string | Theme = "clean")
   for (const pts of projRoutes) allPts.push(...pts);
 
   const C = fit(allPts, 0);   // stats live in the header; no footer band needed
+  const tag = `${plural(m.devices.length, "NODE")} · ${plural(m.links.length, "LINK")} · ISOMETRIC`;
+  C.W = Math.max(C.W, headerW(m.title, tag));
   const out: string[] = [`<svg viewBox="0 0 ${C.W.toFixed(0)} ${C.H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
   out.push(`<rect width="${C.W.toFixed(0)}" height="${C.H.toFixed(0)}" fill="${S.bg}"/>`);
 
@@ -204,7 +209,7 @@ export function renderModelIso(m: NetModel, themeName: string | Theme = "clean")
   });
 
   out.push(...drawBlocks(m.devices, devBox, C, S));
-  out.push(...header(S, m.title, `${m.devices.length} NODES · ${m.links.length} LINKS · ISOMETRIC`));
+  out.push(...header(S, m.title, tag));
   out.push("</svg>");
   return out.join("\n");
 }
@@ -217,7 +222,7 @@ export function renderTrafficIso(m: NetModel, themeName: string | Theme = "clean
 
   const allPts: Pt[] = [];
   const devBox = new Map<string, IsoBox>();
-  for (const d of m.devices) {
+  for (const d of T.devices) {
     const b = isoBox(d.x!, d.y!, d.w!, d.h!, BLOCK_H);
     devBox.set(d.id, b);
     allPts.push(...corners(b));
@@ -227,7 +232,11 @@ export function renderTrafficIso(m: NetModel, themeName: string | Theme = "clean
   const projSockets = T.sockets.map((s) => ({ ...s, at: proj(s.at.x, s.at.y) }));
   allPts.push(...projSockets.map((s) => s.at));
 
-  const C = fit(allPts, 108);   // footer room for the (wrapping) service legend
+  const C = fit(allPts, 0);
+  const tag = `TRAFFIC · L4 FLOWS · ${plural(T.flows.length, "FLOW")} · ${plural(T.legend.length, "SERVICE")} · ISOMETRIC`;
+  C.W = Math.max(C.W, headerW(m.title, tag));
+  const footer = trafficFooter(S, T.legend, "○ OPENS THE CONNECTION · ▶ DIRECTION OF TRAFFIC · ARROWHEAD LANDS ON THE LISTENING PORT", 18, C.W - 18, C.H + 46);
+  C.H += 46 + footer.height;
   const out: string[] = [`<svg viewBox="0 0 ${C.W.toFixed(0)} ${C.H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
   out.push(`<rect width="${C.W.toFixed(0)}" height="${C.H.toFixed(0)}" fill="${S.bg}"/>`);
 
@@ -256,7 +265,7 @@ export function renderTrafficIso(m: NetModel, themeName: string | Theme = "clean
     out.push(`<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="4.5" fill="${S.bg}" stroke="${col}" stroke-width="2.25"/>`);
   });
 
-  out.push(...drawBlocks(m.devices, devBox, C, S));
+  out.push(...drawBlocks(T.devices, devBox, C, S));
 
   // Arrowheads ride ON TOP of the blocks: in a projected scene the terminal end
   // can otherwise fall behind whatever block sits in front of it.
@@ -289,22 +298,9 @@ export function renderTrafficIso(m: NetModel, themeName: string | Theme = "clean
     out.push(labelAlong(p, q, text, col, S, 8.5, 4));
   });
 
-  // service legend (wraps — a vendor port table can carry a lot of services)
-  const ly = C.H - 62;
-  out.push(`<text x="18" y="${ly.toFixed(1)}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}" letter-spacing="1">SERVICES</text>`);
-  let lx = 100, lrow = 0;
-  for (const { svc, label, color, dash } of T.legend) {
-    const t = label ? `${svc} · ${label}` : svc;
-    const need = 40 + 6.1 * t.length;
-    if (lx + need > C.W - 18) { lx = 100; lrow++; }
-    const y = ly + lrow * 15;
-    out.push(`<line x1="${lx.toFixed(1)}" y1="${(y - 3.5).toFixed(1)}" x2="${(lx + 20).toFixed(1)}" y2="${(y - 3.5).toFixed(1)}" stroke="${color}" stroke-width="3.2" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
-    out.push(`<text x="${(lx + 26).toFixed(1)}" y="${y.toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
-    lx += need;
-  }
-  out.push(`<text x="18" y="${(ly + lrow * 15 + 22).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">○ OPENS THE CONNECTION · ▶ DIRECTION OF TRAFFIC · ARROWHEAD LANDS ON THE LISTENING PORT</text>`);
+  out.push(...footer.svg);
 
-  out.push(...header(S, m.title, `TRAFFIC · L4 FLOWS · ${T.flows.length} FLOWS · ${T.legend.length} SERVICES · ISOMETRIC`));
+  out.push(...header(S, m.title, tag));
   out.push("</svg>");
   return out.join("\n");
 }

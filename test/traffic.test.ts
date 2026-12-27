@@ -27,10 +27,10 @@ function check(src: string): void {
   });
 
   const shared = /^(shared port|lines overlap)/;
-  found.push(...violations(m.devices, routed).filter((v) => !shared.test(v)));
+  found.push(...violations(t.devices, routed).filter((v) => !shared.test(v)));
   // Flows to one service converge on it by design. Any others must stay apart.
   routed.forEach((a, i) => routed.slice(i + 1).forEach((b, k) => {
-    if (landsOn[i] !== landsOn[i + 1 + k]) found.push(...violations(m.devices, [a, b]).filter((v) => shared.test(v)));
+    if (landsOn[i] !== landsOn[i + 1 + k]) found.push(...violations(t.devices, [a, b]).filter((v) => shared.test(v)));
   }));
   assert.deepEqual(found, []);
 }

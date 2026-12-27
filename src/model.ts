@@ -71,7 +71,7 @@ export interface Link {
   aPort?: string;           // port id on device `a`
   bPort?: string;           // port id on device `b`
   /** assigned by router */
-  klass?: "wan" | "e2c" | "peer" | "uplink" | "intra";
+  klass?: "wan" | "e2c" | "peer" | "uplink" | "intra" | "skip";
 }
 
 export interface Rack { id: string; label: string; role: string; }

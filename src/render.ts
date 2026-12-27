@@ -1,15 +1,16 @@
 /** NetScript renderer — positioned model + theme → SVG string. */
-import type { NetModel, Speed, Pt } from "./model.ts";
+import type { NetModel, Port, Speed, Pt } from "./model.ts";
 import { escapeXml as esc } from "./model.ts";
 import type { Theme } from "./themes.ts";
 import { resolveTheme } from "./themes.ts";
 import { GLYPH, KIND_COLOR } from "./glyphs.ts";
 import { layoutModel } from "./layout.ts";
 import { buildRoutes, segments, offsetPts, pathD } from "./router.ts";
+import { labelSpace, boxAt, type LabelBox } from "./labels.ts";
 import {
   vlanColorIndex, vlansOnLink, bondKey, portOf, bondForPort,
 } from "./logical.ts";
-import { layoutTubes, drawTubesSvg, expandHeightForTubes, hasTubes, segmentAnnotatedPorts } from "./tube.ts";
+import { layoutTubes, drawTubesSvg, expandHeightForTubes, hasTubes, segmentAnnotatedPorts, dropLines } from "./tube.ts";
 
 const SPEED_ORDER: Speed[] = ["1G", "10G", "25G", "40G", "100G", "LAG"];
 
@@ -36,14 +37,18 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
   const vpal = S.vlanPalette ?? ["#2563eb"];
   const vlanColor = (vid: number) => vpal[(vlanIdx.get(vid) ?? 0) % vpal.length];
 
+  const cableOf = (i: number) => `cable ${i}`;
+  const cables = allSegs.flatMap((ss, i) => ss.map((s) => ({ a: { x: s.x1, y: s.y1 }, b: { x: s.x2, y: s.y2 }, owner: cableOf(i) })));
+  const zoneNames = zones.map((z): LabelBox => ({ x0: z.x, y0: z.y - 19, x1: z.x + 12 + z.label.length * 8.8, y1: z.y - 3 }));
+
   // Ethernet tubes: explicit segments, or derived from VLANs-with-subnet in
   // logical/hybrid. Physical-only models still draw tubes if authored.
   const drawTubeLayer = hasTubes(m) && (logical || !!m.segments?.length);
   const tubeColor = (i: number) => vpal[i % vpal.length];
   const tubePack = drawTubeLayer
-    ? layoutTubes(m, tubeColor)
-    : { tubes: [] as ReturnType<typeof layoutTubes>["tubes"], bottom: 0, padL: 0, padR: 0 };
-  const shiftX = tubePack.padL ?? 0;
+    ? layoutTubes(m, tubeColor, zoneNames, cables)
+    : { tubes: [] as ReturnType<typeof layoutTubes>["tubes"], bottom: 0, padL: 0, padR: 0, boxes: [] };
+  let shiftX = tubePack.padL ?? 0;
   if (tubePack.tubes.length) {
     H = expandHeightForTubes(H, tubePack);
     const minX = Math.min(...tubePack.tubes.map((t) => t.x1));
@@ -52,6 +57,136 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
     W = Math.max(W, maxX + 24) - Math.min(0, minX - 24);
     W += shiftX + (tubePack.padR ?? 0);
   }
+
+  // ---- labels ----
+  // Placed before anything is drawn, because they can widen the canvas. Least
+  // movable first: port names sit at a port, speeds can slide along their cable.
+  const space = labelSpace(
+    [
+      ...m.devices.map((d) => boxAt(d.x!, d.y!, d.w!, d.h!)), ...tubePack.boxes,
+      ...zoneNames,
+    ],
+    [...cables, ...tubePack.tubes.flatMap((t) => t.drops.flatMap((d) => dropLines(d, `drop ${d.device}`)))],
+  );
+  const chips: string[] = [], pills: string[] = [], overlay: string[] = [];
+
+  // In logical/hybrid, bonded member links collapse to one line, drawn once.
+  const drawnBond = new Set<string>();
+  const collapsed = m.links.map((l) => {
+    const bk = logical ? bondKey(m, l) : null;
+    if (!bk) return false;
+    const again = drawnBond.has(bk);
+    drawnBond.add(bk);
+    return again;
+  });
+
+  // Port names (PHYSICAL documentation; on whenever portCallouts): a small chip on
+  // the cable, just outside the device. Skipped in pure-logical (cabling is hidden).
+  // Visio rule: if this port already has a segment/tube callout (eth3 / .1 on
+  // the object→bus drop), do NOT also chip it on the L1 cable — one fact, one mark.
+  if (S.portCallouts && showCables) {
+    const segPorts = tubePack.tubes.length ? segmentAnnotatedPorts(m) : new Set<string>();
+    const addressed = new Set<Port>();
+    m.links.forEach((l, i) => {
+      if (collapsed[i]) return;
+      const pts = routes[i];
+      for (const which of ["a", "b"] as const) {
+        const devId = which === "a" ? l.a : l.b;
+        const portId = which === "a" ? l.aPort : l.bPort;
+        const p = portOf(m, devId, portId);
+        if (!p || segPorts.has(`${devId}.${portId}`)) continue;
+        const [end, next] = which === "a" ? [pts[0], pts[1]] : [pts[pts.length - 1], pts[pts.length - 2]];
+        const dir = endDir(pts, which), run = Math.hypot(next.x - end.x, next.y - end.y);
+        const bond = logical ? bondForPort(m, devId, portId) : undefined;
+        const accent = bond ? S.speedColor.LAG : (S.chipStroke ?? S.sub);
+        // A port has one address however many cables name it, so state it once.
+        const sub = logical && !addressed.has(p) ? (p.addr ?? bond?.id) : undefined;
+        addressed.add(p);
+        const tw = Math.max(18, 6.2 * p.name.length + 8, sub ? 4.8 * sub.length + 4 : 0), th = sub ? 24 : 14;
+        const first = (dir.x ? tw / 2 : th / 2) + 5;
+        const options: { box: LabelBox }[] = [];
+        for (const side of [0, 1, -1, 2, -2]) for (let k = first; k === first || k < run; k += 6)
+          options.push({ box: boxAt(end.x + dir.x * k + dir.y * side * (tw / 2 + 4), end.y + dir.y * k + dir.x * side * (th / 2 + 4), tw, th) });
+        const { box } = space.place(options, cableOf(i));
+        const cx = (box.x0 + box.x1) / 2, cy = box.y0 + 7;
+        const w = 6.2 * p.name.length + 8;
+        chips.push(`<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - 6.5).toFixed(1)}" width="${w.toFixed(1)}" height="13" rx="3" fill="${S.bg}" stroke="${accent}" stroke-width="1"/>`);
+        chips.push(`<text x="${cx.toFixed(1)}" y="${(cy + 2.5).toFixed(1)}" font-size="8" text-anchor="middle" fill="${accent}" font-weight="700" font-family="${S.mono}">${esc(p.name)}</text>`);
+        if (sub) chips.push(`<text x="${cx.toFixed(1)}" y="${(cy + 14).toFixed(1)}" font-size="7.5" text-anchor="middle" fill="${S.sub}" font-family="${S.mono}" paint-order="stroke" stroke="${S.bg}" stroke-width="3" stroke-linejoin="round">${esc(sub)}</text>`);
+      }
+    });
+  }
+
+  // Bond bracket + logical interface name beside the owning device.
+  if (logical) for (const bnd of m.bonds ?? []) {
+    const dev = id.get(bnd.device);
+    if (!dev) continue;
+    const lbl = bnd.mode ? `${bnd.id} · ${bnd.mode}` : bnd.id, tw = 6.6 * lbl.length + 10;
+    const x = dev.x!, y = dev.y!, hw = dev.w! / 2, hh = dev.h! / 2;
+    const beside = [0, -16, 16].flatMap((dy) => [-1, 1].map((side) => ({ side, box: boxAt(x + side * (hw + 18 + tw / 2), y + dy + 0.5, tw, 15) })));
+    const around = [14, 30, 46, 62].flatMap((k) => [1, -1].flatMap((v) => [0, 30, -30, 60, -60].map((dx) => ({ side: 0, box: boxAt(x + dx, y + v * (hh + k), tw, 15) }))));
+    const { side, box } = space.place([...beside, ...around], `drop ${dev.id}`);
+    const col = S.speedColor.LAG, bx = x + side * (hw + 8);
+    if (side) overlay.push(`<path d="M ${bx.toFixed(1)},${(y - 12).toFixed(1)} q ${side * 5},0 ${side * 5},5 v 14 q 0,5 ${side * -5},5" fill="none" stroke="${col}" stroke-width="1.4"/>`);
+    overlay.push(`<rect x="${box.x0.toFixed(1)}" y="${box.y0.toFixed(1)}" width="${tw.toFixed(1)}" height="15" rx="7" fill="${S.bg}" stroke="${col}" stroke-width="1"/>`);
+    overlay.push(`<text x="${((box.x0 + box.x1) / 2).toFixed(1)}" y="${(box.y0 + 10.5).toFixed(1)}" font-size="9" text-anchor="middle" fill="${col}" font-weight="700" font-family="${S.mono}">${esc(lbl)}</text>`);
+  }
+
+  // Speed pills on trunks (hosts and uplinks rely on the legend colour), and LAG tags.
+  if (showCables) m.links.forEach((l, i) => {
+    const pts = routes[i];
+    const named = l.klass === "e2c" || l.klass === "wan" || (l.klass === "peer" && pts.length === 2);
+    if (collapsed[i] || !(named || l.bond)) return;
+    const label = l.bond && l.speed !== "LAG" ? `${l.speed} LAG` : l.speed;
+    const tw = 7.0 * label.length + 12;
+    // Start on the run that meets the lower device, whichever end that is.
+    const runs = pts.slice(1).map((q, k) => [pts[k], q] as const);
+    if (pts[0].y > pts[pts.length - 1].y) runs.reverse();
+    runs.reverse();
+    // On the cable if there is room anywhere along it, otherwise right beside it.
+    const options = [0, 1, -1, 2, -2, 3, -3].flatMap((side) => runs.flatMap(([p, q]) => [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9].map((k) => {
+      const flat = p.y === q.y;
+      const x = p.x + (q.x - p.x) * k + (flat ? 0 : side * (tw / 2 + 4)), y = p.y + (q.y - p.y) * k + (flat ? side * 13 : 0);
+      return { x, y, box: boxAt(x, y, tw, 16) };
+    })));
+    const { x, y } = space.place(options, cableOf(i));
+    if (S.pill) pills.push(`<rect x="${(x - tw / 2).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="${tw.toFixed(1)}" height="16" rx="8" fill="${S.pillFill}" stroke="${S.pillStroke}" stroke-width="1"/>`);
+    // Without a pill behind it, the text needs a halo to stay readable on its cable.
+    const halo = S.pill ? "" : ` paint-order="stroke" stroke="${S.bg}" stroke-width="4" stroke-linejoin="round"`;
+    pills.push(`<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="10" text-anchor="middle" fill="${S.speedText || (S.speedColor[l.speed] ?? S.link)}" font-weight="600" font-family="${S.mono}"${halo}>${esc(label)}</text>`);
+  });
+
+  // When tubes are drawn, the bus *is* the subnet badge — skip floating
+  // VLAN pills so we don't double-label the same segment.
+  if (logical && !tubePack.tubes.length) for (const v of m.vlans ?? []) {
+    const pts = v.members.map((mem) => id.get(mem.device)).filter((d) => d !== undefined);
+    if (!pts.length) continue;
+    const mx = pts.reduce((s, d) => s + d.x!, 0) / pts.length, my = pts.reduce((s, d) => s + d.y!, 0) / pts.length;
+    const lbl = v.subnet ? `VLAN ${v.id} · ${v.subnet}` : `VLAN ${v.id} · ${v.name}`;
+    const tw = 6.4 * lbl.length + 16;
+    const options = Array.from({ length: 30 }, (_, k) => k * 10)
+      .flatMap((r) => [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r]].map(([dx, dy]) => ({ box: boxAt(mx + dx, my + dy, tw, 18) })))
+      .filter(({ box }) => box.y0 > 4 && box.y1 < H - 60);
+    const { box } = space.place(options, "");
+    const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2, col = vlanColor(v.id);
+    overlay.push(`<rect x="${(cx - tw / 2).toFixed(1)}" y="${(cy - 9).toFixed(1)}" width="${tw.toFixed(1)}" height="18" rx="9" fill="${S.bg}" stroke="${col}" stroke-width="1.3" fill-opacity="0.96"/>`);
+    overlay.push(`<circle cx="${(cx - tw / 2 + 11).toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="${col}"/>`);
+    overlay.push(`<text x="${(cx + 6).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="${S.text}" font-weight="600" font-family="${S.mono}">${esc(lbl)}</text>`);
+  }
+
+  // ---- canvas: room for the labels, and for the legend beside the title block ----
+  const legend = logical && m.vlans?.length
+    ? { head: "VLANS", x: 174, items: [...m.vlans].sort((a, b) => a.id - b.id).map((v) => ({ text: `${v.id} ${v.name}`, color: vlanColor(v.id) })) }
+    : { head: "LINK SPEED", x: 202, items: SPEED_ORDER.filter((s) => m.links.some((l) => l.speed === s)).map((s) => ({ text: s as string, color: S.speedColor[s] })) };
+  const itemW = (text: string) => Math.max(legend.head === "VLANS" ? 0 : 92, 42 + 6.4 * text.length);
+  const legendEnd = legend.x + legend.items.reduce((s, it) => s + itemW(it.text), 0);
+  const layerTag = mode === "logical" ? "LOGICAL L2/L3" : mode === "hybrid" ? "HYBRID L1+L2/L3" : "PHYSICAL L1";
+  const titleLine = `${m.title.toUpperCase()} · ${layerTag}`;
+  const blockW = Math.max(236, 6.9 * titleLine.length + 16);
+  const labelMin = Math.min(...space.taken.map((b) => b.x0)), labelMax = Math.max(...space.taken.map((b) => b.x1));
+  const grow = Math.ceil(Math.max(0, 12 - labelMin - shiftX));
+  shiftX += grow;
+  W = Math.ceil(Math.max(W + grow, shiftX + labelMax + 12, shiftX + legendEnd + (S.titleBlock ? blockW + 32 : 16)));
 
   const out: string[] = [`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
 
@@ -73,15 +208,10 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
   // ---- links ----
   // In logical/hybrid we colour by VLAN and collapse bonded member pairs into a
   // single logical link; in physical we keep the v0.1 speed-coloured cabling.
-  const drawnBond = new Set<string>();
   m.links.forEach((l, i) => {
+    if (collapsed[i]) return;
     const vlans = logical ? vlansOnLink(m, l) : [];
     const bk = logical ? bondKey(m, l) : null;
-
-    if (logical && bk) {
-      if (drawnBond.has(bk)) return;       // collapse: draw the bond once
-      drawnBond.add(bk);
-    }
 
     // colour: physical → speed; logical → first VLAN (else fall back to speed)
     const col = logical && vlans.length ? vlanColor(vlans[0].id) : (S.speedColor[l.speed] ?? S.link);
@@ -104,55 +234,7 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
       out.push(`<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.3" fill="${col}"/>`);
   });
 
-  // ---- speed / tag pills (physical + hybrid keep trunk speeds) ----
-  const pill = (mx: number, my: number, label: string, col: string, fill = S.pillFill, stroke = S.pillStroke, txtCol = S.speedText || col) => {
-    const tw = 7.0 * label.length + 12;
-    if (S.pill || fill !== S.pillFill) out.push(`<rect x="${(mx - tw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${tw.toFixed(1)}" height="16" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`);
-    out.push(`<text x="${mx.toFixed(1)}" y="${(my + 2).toFixed(1)}" font-size="10" text-anchor="middle" fill="${txtCol}" font-weight="600" font-family="${S.mono}">${esc(label)}</text>`);
-  };
-  if (mode !== "logical") {
-    m.links.forEach((l, i) => {
-      const col = S.speedColor[l.speed] ?? S.link, pts = routes[i];
-      // Tags sit on the run that meets the lower device, whichever end that is.
-      const [p, q] = pts[0].y > pts[pts.length - 1].y ? [pts[1], pts[0]] : [pts[pts.length - 2], pts[pts.length - 1]];
-      if (l.klass === "e2c") pill(q.x, (p.y + q.y) / 2, l.speed, col);
-      else if (l.klass === "peer" && pts.length === 2) pill((p.x + q.x) / 2, p.y, l.speed, col);
-      else if (l.klass === "wan") pill(q.x, (p.y + q.y) / 2, "WAN", col);
-      if (l.bond) { pill(q.x, (p.y + q.y) / 2 + 14, "LAG", S.speedColor.LAG); }
-    });
-  }
-
-  // ---- port callouts (PHYSICAL documentation; on whenever portCallouts) ----
-  // A small chip with the port name sits just outside the device where the
-  // cable lands. Skipped in pure-logical (cabling is hidden there).
-  // Visio rule: if this port already has a segment/tube callout (eth3 / .1 on
-  // the object→bus drop), do NOT also chip it on the L1 cable — one fact, one mark.
-  if (S.portCallouts && mode !== "logical") {
-    const segPorts = tubePack.tubes.length ? segmentAnnotatedPorts(m) : new Set<string>();
-    const calloutChip = (anchor: Pt, dir: Pt, name: string, accent: string, sub?: string) => {
-      const cx = anchor.x - dir.x * 14, cy = anchor.y - dir.y * 14;
-      const tw = Math.max(18, 6.2 * name.length + 8);
-      out.push(`<rect x="${(cx - tw / 2).toFixed(1)}" y="${(cy - 7).toFixed(1)}" width="${tw.toFixed(1)}" height="13" rx="3" fill="${S.bg}" stroke="${accent}" stroke-width="1"/>`);
-      out.push(`<text x="${cx.toFixed(1)}" y="${(cy + 2.5).toFixed(1)}" font-size="8" text-anchor="middle" fill="${accent}" font-weight="700" font-family="${S.mono}">${esc(name)}</text>`);
-      if (sub) out.push(`<text x="${cx.toFixed(1)}" y="${(cy + 13).toFixed(1)}" font-size="7.5" text-anchor="middle" fill="${S.sub}" font-family="${S.mono}">${esc(sub)}</text>`);
-    };
-    m.links.forEach((l, i) => {
-      const pts = routes[i];
-      for (const which of ["a", "b"] as const) {
-        const devId = which === "a" ? l.a : l.b;
-        const portId = which === "a" ? l.aPort : l.bPort;
-        const p = portOf(m, devId, portId);
-        if (!p) continue;
-        if (portId && segPorts.has(`${devId}.${portId}`)) continue;
-        const anchor = which === "a" ? pts[0] : pts[pts.length - 1];
-        const dir = endDir(pts, which);
-        const bond = logical ? bondForPort(m, devId, portId) : undefined;
-        const accent = bond ? (S.speedColor.LAG) : (S.chipStroke ?? S.sub);
-        const sub = logical ? (p.addr ?? (bond ? bond.id : undefined)) : undefined;
-        calloutChip(anchor, dir, p.name, accent, sub);
-      }
-    });
-  }
+  out.push(...pills, ...chips);
 
   // ---- Ethernet tubes (under cards so drops tuck under device bottoms) ----
   if (tubePack.tubes.length) out.push(...drawTubesSvg(tubePack.tubes, S));
@@ -188,80 +270,28 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
     out.push(`</g>`);
   }
 
-  // ---- logical overlay: bond brackets (+ optional VLAN badges when no tubes) ----
-  if (logical) {
-    // Bond bracket + logical interface name at the owning device.
-    for (const bnd of m.bonds ?? []) {
-      const dev = id.get(bnd.device);
-      if (!dev) continue;
-      const bx = dev.x! - dev.w! / 2 - 8, by = dev.y!;
-      out.push(`<path d="M ${bx.toFixed(1)},${(by - 12).toFixed(1)} q -5,0 -5,5 v 14 q 0,5 5,5" fill="none" stroke="${S.speedColor.LAG}" stroke-width="1.4"/>`);
-      const lbl = bnd.mode ? `${bnd.id} · ${bnd.mode}` : bnd.id;
-      const tw = 6.6 * lbl.length + 10;
-      out.push(`<rect x="${(bx - 10 - tw).toFixed(1)}" y="${(by - 7).toFixed(1)}" width="${tw.toFixed(1)}" height="15" rx="7" fill="${S.bg}" stroke="${S.speedColor.LAG}" stroke-width="1"/>`);
-      out.push(`<text x="${(bx - 10 - tw / 2).toFixed(1)}" y="${(by + 3.5).toFixed(1)}" font-size="9" text-anchor="middle" fill="${S.speedColor.LAG}" font-weight="700" font-family="${S.mono}">${esc(lbl)}</text>`);
-    }
-
-    // When tubes are drawn, the bus *is* the subnet badge — skip floating
-    // VLAN pills so we don't double-label the same segment.
-    if (!tubePack.tubes.length) {
-      for (const v of m.vlans ?? []) {
-        const col = vlanColor(v.id);
-        const pts: Pt[] = [];
-        for (const mem of v.members) {
-          const dev = id.get(mem.device);
-          if (dev) pts.push({ x: dev.x!, y: dev.y! });
-        }
-        if (!pts.length) continue;
-        const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-        const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
-        const lbl = v.subnet ? `VLAN ${v.id} · ${v.subnet}` : `VLAN ${v.id} · ${v.name}`;
-        const tw = 6.4 * lbl.length + 16;
-        out.push(`<rect x="${(cx - tw / 2).toFixed(1)}" y="${(cy - 9).toFixed(1)}" width="${tw.toFixed(1)}" height="18" rx="9" fill="${S.bg}" stroke="${col}" stroke-width="1.3" fill-opacity="0.96"/>`);
-        out.push(`<circle cx="${(cx - tw / 2 + 11).toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="${col}"/>`);
-        out.push(`<text x="${(cx + 6).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="${S.text}" font-weight="600" font-family="${S.mono}">${esc(lbl)}</text>`);
-      }
-    }
-  }
+  out.push(...overlay);
 
   // ---- legend ----
-  if (logical && (m.vlans?.length ?? 0)) {
-    // VLAN legend
-    let lx = 110; const ly = H - 35;
-    out.push(`<text x="${lx}" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}">VLANS</text>`);
-    let x = lx + 64;
-    for (const v of [...(m.vlans ?? [])].sort((a, b) => a.id - b.id)) {
-      const c = vlanColor(v.id);
-      const t = `${v.id} ${v.name}`;
-      out.push(`<line x1="${x}" y1="${ly - 3}" x2="${x + 22}" y2="${ly - 3}" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`);
-      out.push(`<text x="${x + 28}" y="${ly}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
-      x += 34 + 6.4 * t.length;
-    }
-  } else {
-    // physical speed legend
-    const present = SPEED_ORDER.filter((s) => m.links.some((l) => l.speed === s) || (s === "LAG" && m.links.some((l) => l.bond)));
-    let lx = 110; const ly = H - 35;
-    out.push(`<text x="${lx}" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}">LINK SPEED</text>`);
-    let x = lx + 92;
-    for (const sp of present) {
-      const c = S.speedColor[sp];
-      out.push(`<line x1="${x}" y1="${ly - 3}" x2="${x + 24}" y2="${ly - 3}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`);
-      out.push(`<text x="${x + 30}" y="${ly}" font-size="10.5" fill="${S.sub}" font-family="${S.mono}">${sp}</text>`);
-      x += 92;
-    }
+  const ly = H - 35;
+  let lx = legend.x;
+  if (legend.items.length) out.push(`<text x="110" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}">${legend.head}</text>`);
+  for (const { text, color } of legend.items) {
+    out.push(`<line x1="${lx.toFixed(1)}" y1="${ly - 3}" x2="${(lx + 22).toFixed(1)}" y2="${ly - 3}" stroke="${color}" stroke-width="3.3" stroke-linecap="round"/>`);
+    out.push(`<text x="${(lx + 28).toFixed(1)}" y="${ly}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(text)}</text>`);
+    lx += itemW(text);
   }
 
   if (S.titleBlock) {
     const nodes = m.devices.length, links = m.links.length;
     const tubesN = tubePack.tubes.length;
-    const layerTag = mode === "logical" ? "LOGICAL L2/L3" : mode === "hybrid" ? "HYBRID L1+L2/L3" : "PHYSICAL L1";
     const tubeTag = tubesN ? ` · ${tubesN} TUBE${tubesN === 1 ? "" : "S"}` : "";
     // Title block is in content space (inside the shift group when present).
-    const tbX = W - shiftX - 252;
-    out.push(`<rect x="${tbX}" y="${H - 70}" width="236" height="54" fill="none" stroke="${S.cardStroke}" stroke-width="1.1"/>`);
+    const tbX = W - shiftX - blockW - 16;
+    out.push(`<rect x="${tbX}" y="${H - 70}" width="${blockW.toFixed(1)}" height="54" fill="none" stroke="${S.cardStroke}" stroke-width="1.1"/>`);
     out.push(`<line x1="${tbX}" y1="${H - 50}" x2="${W - shiftX - 16}" y2="${H - 50}" stroke="${S.cardStroke}" stroke-width="1.1"/>`);
-    out.push(`<text x="${tbX + 8}" y="${H - 55}" font-size="9.5" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">${esc(m.title.toUpperCase())} · ${layerTag}</text>`);
-    out.push(`<text x="${tbX + 8}" y="${H - 34}" font-size="9" fill="${S.sub}" font-family="${S.mono}">${nodes} NODES · ${links} LINKS${tubeTag} · REV A · NTS</text>`);
+    out.push(`<text x="${tbX + 8}" y="${H - 55}" font-size="9.5" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">${esc(titleLine)}</text>`);
+    out.push(`<text x="${tbX + 8}" y="${H - 34}" font-size="9" fill="${S.sub}" font-family="${S.mono}">${nodes} NODE${nodes === 1 ? "" : "S"} · ${links} LINK${links === 1 ? "" : "S"}${tubeTag} · REV A · NTS</text>`);
   }
 
   if (shiftX) out.push("</g>");

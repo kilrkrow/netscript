@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 // fail the build, it produces a bundle that throws only on the code path that
 // happens to touch the absent symbol.
 const ORDER = [
-  "model", "themes", "glyphs", "logical", "layout", "router", "tube",
+  "model", "themes", "glyphs", "logical", "labels", "layout", "router", "tube",
   "traffic", "iso", "parser", "serialize", "render", "views",
 ];
 
@@ -56,7 +56,9 @@ function stripModuleSyntax(js) {
 }
 
 function load(name) {
-  const js = stripModuleSyntax(stripTypeScriptTypes(read(`src/${name}.ts`), { mode: "strip" }));
+  // Stripped types leave blanks behind, and which blank character depends on the
+  // Node version. Trim them so every version builds the same file.
+  const js = stripModuleSyntax(stripTypeScriptTypes(read(`src/${name}.ts`), { mode: "strip" })).replace(/[^\S\n]+$/gm, "");
   return `// ---- ${name}.ts ----\n${js}\n`;
 }
 

@@ -31,8 +31,11 @@ for (const [name, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
     build(eol).forEach((text, i) => {
       assert.ok(!text.includes("\r"), `${OUTPUTS[i]} contains carriage returns`);
       // A Windows checkout may hold the committed file with CRLF.
-      assert.ok(text === lf(readFileSync(path.join(ROOT, OUTPUTS[i]), "utf8")),
-        `${OUTPUTS[i]} is out of date: run \`npm run build:editor\``);
+      const built = text.split("\n"), committed = lf(readFileSync(path.join(ROOT, OUTPUTS[i]), "utf8")).split("\n");
+      const n = built.findIndex((line, k) => line !== committed[k]);
+      assert.ok(n < 0 && built.length === committed.length,
+        `${OUTPUTS[i]} is out of date: run \`npm run build:editor\`. First difference, line ${n + 1}:\n`
+        + `  built:     ${JSON.stringify(built[n])}\n  committed: ${JSON.stringify(committed[n])}`);
     });
   });
 }

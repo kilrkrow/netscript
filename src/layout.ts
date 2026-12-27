@@ -184,10 +184,17 @@ function hasFabric(m: NetModel): boolean {
   return m.devices.some((d) => d.tier === "wan" || d.tier === "edge" || d.tier === "core");
 }
 
+/**
+ * The bus-band layout only knows segment members, gives each segment a band of its
+ * own, and has no rows to run cables between. Anything else uses the tiered rows.
+ */
+export function usesBusBands(m: NetModel): boolean {
+  if (!m.segments?.length || m.links.length || hasFabric(m)) return false;
+  return m.devices.every((d) => m.segments!.filter((s) => s.members.some((x) => x.device === d.id)).length === 1);
+}
+
 export function layoutModel(m: NetModel): Layout {
-  // The bus layout only knows segment members, and has no rows to run cables between.
-  const inSegment = new Set(m.segments?.flatMap((s) => s.members.map((x) => x.device)));
-  if (m.segments?.length && !hasFabric(m) && !m.links.length && m.devices.every((d) => inSegment.has(d.id))) {
+  if (m.segments && usesBusBands(m)) {
     return layoutBusBands(m, m.segments);
   }
 

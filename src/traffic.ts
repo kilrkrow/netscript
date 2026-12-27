@@ -139,7 +139,8 @@ function serviceIndex(m: NetModel, res: Map<Flow, ResolvedFlow>): Map<string, nu
   return new Map(keys.map((k, i) => [k, i]));
 }
 
-const textW = (s: string, px: number) => px * 0.58 * s.length;
+const textW = (s: string, px: number) => px * 0.61 * s.length;
+export const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "S"}`;
 
 /** A socket = one service a host exposes, on a host that declares no services. */
 export interface Socket { device: string; svc: string; at: Pt; color: string; }
@@ -153,6 +154,8 @@ export interface ServiceRow {
 
 export interface TrafficLayout {
   W: number; H: number;
+  /** The devices drawn: those that send, receive or offer something. */
+  devices: Device[];
   flows: Flow[];
   resolved: Map<Flow, ResolvedFlow>;
   routes: Pt[][];
@@ -174,8 +177,12 @@ export interface TrafficLayout {
 const DASHES = ["", "7 4", "2 3", "10 3 2 3"];
 const dashFor = (i: number, palLen: number) => DASHES[Math.floor(i / palLen) % DASHES.length];
 
-export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
-  const flows = m.flows ?? [];
+export function layoutTraffic(model: NetModel, S: Theme): TrafficLayout {
+  const flows = model.flows ?? [];
+  // A switch with no flows says nothing here, but a service nobody reaches is a
+  // fact worth seeing, so hosts that declare services always stay.
+  const talks = new Set(flows.flatMap((f) => [f.from, f.to]));
+  const m: NetModel = { ...model, devices: model.devices.filter((d) => talks.has(d.id) || d.services?.length) };
   const pal = S.servicePalette ?? S.vlanPalette ?? ["#2563eb"];
   const resolved = new Map<Flow, ResolvedFlow>(flows.map((f) => [f, resolveFlow(m, f)]));
   const svcIdx = serviceIndex(m, resolved);
@@ -184,15 +191,36 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
   const svcColor = (f: Flow) => colorOf(serviceKey(resolved.get(f)!));
   const svcDash = (f: Flow) => dashOf(serviceKey(resolved.get(f)!));
 
+  const { level } = layerFlows(m);
+  const rise = (f: Flow) => level.get(f.to)! - level.get(f.from)!;
+
+  // ---- sockets (hosts that declare no services): ordering is x-independent
+  const socketsOf = new Map<string, string[]>();
+  for (const f of flows) {
+    const r = resolved.get(f)!;
+    if (r.svcId) continue;                       // lands on a row instead
+    const arr = socketsOf.get(f.to) ?? [];
+    const k = serviceKey(r);
+    if (!arr.includes(k)) arr.push(k);
+    socketsOf.set(f.to, arr);
+  }
+  for (const arr of socketsOf.values()) arr.sort();
   // ---- card sizing: a host with services becomes a container ----
   for (const d of m.devices) {
     const svcs = d.services ?? [];
+    const labelW = 42 + textW(d.label, 12) + 14;
     if (svcs.length) {
       const widest = Math.max(...svcs.map((s) => textW(s.name, 10.5) + textW(`${s.proto}/${s.port}`, 9.5) + 44));
-      d.w = Math.max(BASE_W, Math.min(360, widest));
+      d.w = Math.ceil(Math.max(BASE_W, widest, labelW + textW(plural(svcs.length, "SERVICE"), 8.5)));
       d.h = HEADER_H + svcs.length * ROW_H + 8;
     } else {
-      d.w = BASE_W; d.h = BASE_H;
+      d.w = Math.ceil(Math.max(BASE_W, labelW)); d.h = BASE_H;
+    }
+    // Room for the socket chips side by side; flows leaving downwards share the edge.
+    const chips = socketsOf.get(d.id) ?? [];
+    if (chips.length) {
+      const slots = chips.length + flows.filter((f) => f.from === d.id && rise(f) <= 0).length;
+      d.w = Math.ceil(Math.max(d.w, (slots + 1) * (6.4 * Math.max(...chips.map((c) => c.length)) + 20)));
     }
   }
 
@@ -205,7 +233,6 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
   // own lane bank. Doing it in the obvious order instead leaves the lane band
   // overflowing into the level below, which routes flows backwards through the
   // very card they departed from.
-  const { level } = layerFlows(m);
   const maxLevel = Math.max(0, ...level.values());
   const byLevel: Device[][] = Array.from({ length: maxLevel + 1 }, () => []);
   for (const d of m.devices) byLevel[level.get(d.id)!].push(d);
@@ -246,7 +273,6 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
   // just below, or drops into it from the level itself. Any other flow would
   // drive a long vertical through the cards in between, so it goes round them in
   // a channel of its own. The canvas grows to hold the channels.
-  const rise = (f: Flow) => level.get(f.to)! - level.get(f.from)!;
   const channelX = new Map<Flow, number>();
   if (m.devices.length) {
     const left = Math.min(...m.devices.map((d) => d.x! - d.w! / 2 - corridorOf(d)));
@@ -265,17 +291,6 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
     W = Math.max(W + shift, ...[...channelX.values()].map((x) => x + CHANNEL_EDGE));
   }
 
-  // ---- sockets (hosts that declare no services): ordering is x-independent
-  const socketsOf = new Map<string, string[]>();
-  for (const f of flows) {
-    const r = resolved.get(f)!;
-    if (r.svcId) continue;                       // lands on a row instead
-    const arr = socketsOf.get(f.to) ?? [];
-    const k = serviceKey(r);
-    if (!arr.includes(k)) arr.push(k);
-    socketsOf.set(f.to, arr);
-  }
-  for (const arr of socketsOf.values()) arr.sort();
   // Flows to the same or a lower level leave by the bottom edge, which they share
   // with the sockets: those heading left go before the sockets, the rest after.
   const toward = (f: Flow) => channelX.get(f) ?? to(f).x!;
@@ -432,7 +447,7 @@ export function layoutTraffic(m: NetModel, S: Theme): TrafficLayout {
     dash: dashFor(i, pal.length),
   }));
 
-  return { W, H, flows, resolved, routes, sockets, rows, color: svcColor, dash: svcDash, legend };
+  return { W, H, devices: m.devices, flows, resolved, routes, sockets, rows, color: svcColor, dash: svcDash, legend };
 }
 
 /** The longest segment of a polyline — kept for callers that want pure max length. */
@@ -603,10 +618,40 @@ function path(pts: Pt[], r = PATH_CORNER_R, foreignV: VRun[] = []): string {
   return d;
 }
 
+/**
+ * Service legend plus the how-to-read-it note, both wrapped to fit x0..x1.
+ * `y` is the first baseline; `height` runs from there to the canvas edge.
+ */
+export function trafficFooter(S: Theme, legend: TrafficLayout["legend"], note: string, x0: number, x1: number, y: number): { svg: string[]; height: number } {
+  const svg = [`<text x="${x0}" y="${y.toFixed(1)}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}" letter-spacing="1">SERVICES</text>`];
+  let lx = x0 + 88, row = 0;
+  for (const { svc, label, color, dash } of legend) {
+    const t = label ? `${svc} · ${label}` : svc, need = 40 + textW(t, 10);
+    if (lx + need > x1 && lx > x0 + 88) { lx = x0 + 88; row++; }
+    const ry = y + row * 15;
+    svg.push(`<line x1="${lx.toFixed(1)}" y1="${(ry - 3.5).toFixed(1)}" x2="${(lx + 20).toFixed(1)}" y2="${(ry - 3.5).toFixed(1)}" stroke="${color}" stroke-width="3.2" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
+    svg.push(`<text x="${(lx + 26).toFixed(1)}" y="${ry.toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
+    lx += need;
+  }
+  const lines: string[] = [];
+  for (const part of note.split(" · ")) {
+    const last = lines[lines.length - 1];
+    if (last && textW(`${last} · ${part}`, 10) <= x1 - x0) lines[lines.length - 1] = `${last} · ${part}`;
+    else lines.push(part);
+  }
+  lines.forEach((line, i) => svg.push(`<text x="${x0}" y="${(y + row * 15 + 24 + i * 14).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(line)}</text>`));
+  return { svg, height: Math.max(62, row * 15 + 24 + (lines.length - 1) * 14 + 24) };
+}
+
 export function renderModelTraffic(m: NetModel, themeName: string | Theme = "clean"): string {
   const S = typeof themeName === "string" ? resolveTheme(themeName) : themeName;
   const T = layoutTraffic(m, S);
-  const { W, H, flows, routes, sockets, rows, color: svcColor, legend } = T;
+  const { flows, routes, sockets, rows, color: svcColor, legend } = T;
+
+  const head = `TRAFFIC · L4 FLOWS · ${plural(T.devices.length, "HOST")} · ${plural(flows.length, "FLOW")} · ${plural(legend.length, "SERVICE")}`;
+  const W = Math.max(T.W, MARGIN * 2 + Math.max(textW(head, 10) + head.length, textW(m.title, 14) + m.title.length * 0.4));
+  const footer = trafficFooter(S, legend, "○ OPENS THE CONNECTION · ARROWHEAD LANDS ON THE LISTENING ROW/PORT · SO INBOUND AND OUTBOUND ARE BOTH READABLE FROM ONE LINE", MARGIN, W - MARGIN, T.H - 62);
+  const H = T.H - 62 + footer.height;
 
   const out: string[] = [`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
   if (S.shadow)
@@ -637,7 +682,7 @@ export function renderModelTraffic(m: NetModel, themeName: string | Theme = "cle
   }
 
   // host cards
-  for (const d of m.devices) {
+  for (const d of T.devices) {
     const cx = d.x!, cy = d.y!, w = d.w!, h = d.h!, kc = KIND_COLOR[d.kind];
     const filt = S.shadow ? ' filter="url(#sh)"' : "";
     const x0 = cx - w / 2, y0 = cy - h / 2;
@@ -645,10 +690,11 @@ export function renderModelTraffic(m: NetModel, themeName: string | Theme = "cle
     out.push(`<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${w}" height="${h}" rx="${S.radius}" fill="${S.cardFill}" stroke="${S.cardStroke}" stroke-width="${S.cardStrokeW}"${filt}/>`);
     const gy = isContainer ? y0 + HEADER_H / 2 : cy;
     out.push(GLYPH[d.kind](x0 + 22, gy - (S.showMgmt && d.mgmt && !isContainer ? 7 : 0), 16, S.chipStroke ?? kc, "none", 1.4));
-    out.push(`<text x="${(x0 + 42).toFixed(1)}" y="${gy.toFixed(1)}" font-size="12" fill="${S.text}" font-weight="700" dominant-baseline="middle">${esc(d.label)}</text>`);
+    const ly = S.showMgmt && d.mgmt && !isContainer ? gy - 7 : gy;
+    out.push(`<text x="${(x0 + 42).toFixed(1)}" y="${ly.toFixed(1)}" font-size="12" fill="${S.text}" font-weight="700" dominant-baseline="middle">${esc(d.label)}</text>`);
     if (isContainer) {
       out.push(`<line x1="${x0.toFixed(1)}" y1="${(y0 + HEADER_H).toFixed(1)}" x2="${(x0 + w).toFixed(1)}" y2="${(y0 + HEADER_H).toFixed(1)}" stroke="${S.cardStroke}" stroke-width="1"/>`);
-      out.push(`<text x="${(x0 + w - 10).toFixed(1)}" y="${gy.toFixed(1)}" font-size="8.5" text-anchor="end" fill="${S.sub}" font-family="${S.mono}" dominant-baseline="middle">${d.services!.length} SERVICES</text>`);
+      out.push(`<text x="${(x0 + w - 10).toFixed(1)}" y="${gy.toFixed(1)}" font-size="8.5" text-anchor="end" fill="${S.sub}" font-family="${S.mono}" dominant-baseline="middle">${plural(d.services!.length, "SERVICE")}</text>`);
     } else if (S.showMgmt && d.mgmt) {
       out.push(`<text x="${(x0 + 42).toFixed(1)}" y="${(cy + 11).toFixed(1)}" font-size="9" fill="${S.sub}" font-family="${S.mono}">${esc(d.mgmt)}</text>`);
     }
@@ -671,23 +717,10 @@ export function renderModelTraffic(m: NetModel, themeName: string | Theme = "cle
     out.push(arrowHead(tip, approachRef(pts), svcColor(f)));
   });
 
-  // ---- legend ----
-  const ly = H - 62;
-  out.push(`<text x="${MARGIN}" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}" letter-spacing="1">SERVICES</text>`);
-  let lx = MARGIN + 88, lrow = 0;
-  for (const { svc, label, color: col, dash } of legend) {
-    const t = label ? `${svc} · ${label}` : svc;
-    const wNeeded = 40 + textW(t, 10.5);
-    if (lx + wNeeded > W - MARGIN) { lx = MARGIN + 88; lrow++; }
-    const y = ly + lrow * 15;
-    out.push(`<line x1="${lx.toFixed(1)}" y1="${(y - 3.5).toFixed(1)}" x2="${(lx + 20).toFixed(1)}" y2="${(y - 3.5).toFixed(1)}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
-    out.push(`<text x="${(lx + 26).toFixed(1)}" y="${y.toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
-    lx += wNeeded;
-  }
-  out.push(`<text x="${MARGIN}" y="${(ly + lrow * 15 + 24).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">○ OPENS THE CONNECTION · ARROWHEAD LANDS ON THE LISTENING ROW/PORT · SO INBOUND AND OUTBOUND ARE BOTH READABLE FROM ONE LINE</text>`);
+  out.push(...footer.svg);
 
   out.push(`<text x="${MARGIN}" y="${(MARGIN - 46).toFixed(1)}" font-size="14" fill="${S.text}" font-weight="700" letter-spacing="0.4">${esc(m.title)}</text>`);
-  out.push(`<text x="${MARGIN}" y="${(MARGIN - 28).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">TRAFFIC · L4 FLOWS · ${m.devices.length} HOSTS · ${flows.length} FLOWS · ${legend.length} SERVICES</text>`);
+  out.push(`<text x="${MARGIN}" y="${(MARGIN - 28).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">${head}</text>`);
 
   out.push("</svg>");
   return out.join("\n");

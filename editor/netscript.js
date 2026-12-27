@@ -15,14 +15,14 @@
  * are post-0.1 — see README roadmap.
  */
 
-                  
-                                              
-                                                       
+
+
+
 
 /** Vertical tier — drives layout and link-class inference. */
-                                                            
 
-                                                                          
+
+
 
 /**
  * A first-class PHYSICAL PORT on a device. Ports are a physical-layer concept:
@@ -34,52 +34,52 @@
  * L3 address configured directly on the interface (the untagged / native case,
  * or a routed port). VLAN/SVI addressing lives on the logical layer instead.
  */
-                       
-                                                              
-                                                                           
-                                                                                        
-                                                                      
-                                                                                         
- 
 
-                         
-             
-             
-                
-             
-     
-                                                                    
-                                                                           
-                                                                            
-                                                                        
-     
-                
-                                                                            
-                 
-                                                                    
-                       
-                                                             
-                           
-                                                 
- 
 
-                       
-                                                                              
-                                                                
-               
-                                                                         
-     
-                                                                             
-                                                                           
-                                                                              
-     
-                                                    
-                                                    
-                           
-                                                               
- 
 
-                                                                  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * LOGICAL-layer additions (additive; absent on pure physical models).
@@ -89,45 +89,45 @@
  * (trunk vs. access). A Bond/LAG is a LOGICAL INTERFACE built from physical
  * member ports on one device — the bridge between the two layers.
  */
-                             
-                 
-                                                                             
-                
-                   
-                                                                          
-                
- 
-                       
-                                             
-               
-                                                                 
-                        
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * An L2 segment drawn as a Visio-style Ethernet *tube* (bus) with per-host
  * drops and port/IP callouts. Can be authored directly, or derived from a
  * VLAN that carries a subnet (see resolveSegments in logical.ts).
  */
-                                
-                 
-                                                       
-                
-                                                                 
-                
- 
-                          
-             
-                                                                             
-                                                                             
-                           
- 
-                       
-                                                                           
-                                               
-                                                            
-                                                                     
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * FLOW-layer (L4) additions — traffic, not topology.
@@ -142,7 +142,7 @@
  * that device's inbound; the same flow is `from`'s outbound. The traffic view
  * gets this for free from the arrow direction.
  */
-                                                   
+
 
 /**
  * A SERVICE — a named listening endpoint that lives ON a host.
@@ -157,26 +157,26 @@
  * `exe` is the binary that owns the listener, because that is what a vendor
  * port table keys on and what an admin greps the process list for.
  */
-                          
-                                                              
-                                                                
-               
-               
-                                                                       
- 
 
-                       
-                                                                   
-                                                                             
-     
-                                                                         
-                                                                           
-     
-                     
-                                                                       
-                                                                     
-                                                                         
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** What a flow actually targets, after resolving any `toService` reference. */
 function resolveFlow(m          , f      )               {
@@ -207,7 +207,7 @@ const esc = escapeXml;
 
 // ---- themes.ts ----
 /** NetScript themes — palette/typography tokens. Same model, swappable view. */
-                                        
+
 
 /**
  * View MODE selects which layer(s) the renderer projects:
@@ -216,49 +216,49 @@ const esc = escapeXml;
  *              bonded members collapsed to one logical link
  *   hybrid   — physical cabling AND logical annotations together (as-built)
  */
-                                                         
 
-                        
-               
-               
-               
-             
-                      
-                                                                       
-                  
-                                                                                 
-                         
-                 
-                   
-                     
-                      
-                 
-                  
-                                                             
-               
-              
-                                                                           
-          
-               
-                
-                 
-                   
-                                    
-                                                           
-                         
-                                                                                             
-                            
-          
-                
-                   
-                     
-                    
-          
-                   
-                     
-                   
-                      
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const SANS = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -320,9 +320,9 @@ const resolveTheme = (name        )        => THEMES[name] ?? clean;
 
 // ---- glyphs.ts ----
 /** Vendor-neutral device glyphs. Each returns an SVG fragment string. */
-                                       
 
-                                                                                                   
+
+
 
 const router          = (cx, cy, s, st, fill, sw) => {
   const r = s * 0.5;
@@ -436,7 +436,7 @@ const KIND_COLOR                       = {
  * "what colour is VLAN 20?") so render.ts stays a thin view. The model remains
  * the single source of truth; this is a derived projection, never stored back.
  */
-                                                                                           
+
 
 /** Stable VLAN-id → palette-index map (sorted by id, so colours are deterministic). */
 function vlanColorIndex(m          )                      {
@@ -530,6 +530,52 @@ function resolveSegments(m          )            {
 }
 
 
+// ---- labels.ts ----
+/**
+ * NetScript label placement — keeps small labels (speeds, port names, bond names,
+ * address callouts) off cards and off each other.
+ *
+ * Each label offers candidate positions, best first. The first one that is clear
+ * wins; when none is, the one that hides least. Covering another cable is allowed
+ * but avoided, because a pill over the wrong line reads as that line's label.
+ */
+const boxAt = (cx        , cy        , w        , h        )           =>
+  ({ x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 });
+
+const LABEL_CLEAR = 1;
+
+/** Tracks the space already used. `avoid` is what labels must keep off; `lines` they may cross. */
+function labelSpace(avoid            , lines             ) {
+  const taken = [...avoid];
+
+  /** Area of `b` hidden by, or hiding, something already placed. */
+  const covered = (b          )         => taken.reduce((sum, t) => sum
+    + Math.max(0, Math.min(b.x1, t.x1) - Math.max(b.x0, t.x0) + LABEL_CLEAR)
+    * Math.max(0, Math.min(b.y1, t.y1) - Math.max(b.y0, t.y0) + LABEL_CLEAR), 0);
+
+  const crossed = (b          , owner        )         =>
+    lines.filter(({ a, b: z, owner: o }) => o !== owner
+      && Math.max(a.x, z.x) > b.x0 && Math.min(a.x, z.x) < b.x1
+      && Math.max(a.y, z.y) > b.y0 && Math.min(a.y, z.y) < b.y1).length;
+
+  /** Pick a candidate and reserve its box. `owner` names the line the label belongs to. */
+  function place                             (candidates     , owner = "")    {
+    let best = candidates[0], bestArea = Infinity, bestLines = Infinity;
+    for (const c of candidates) {
+      const area = covered(c.box);
+      if (area > bestArea) continue;
+      const over = crossed(c.box, owner);
+      if (area < bestArea || over < bestLines) { best = c; bestArea = area; bestLines = over; }
+      if (!area && !over) break;
+    }
+    taken.push(best.box);
+    return best;
+  }
+
+  return { taken, place };
+}
+
+
 // ---- layout.ts ----
 /**
  * NetScript layout — assigns x/y/w/h to a declarative model and derives zone
@@ -548,7 +594,7 @@ function resolveSegments(m          )            {
  * First segment: hosts above its tube. Later segments: tube above hosts so
  * lines run down from that tube to its clients without crossing the tube above.
  */
-                                                            
+
 
 const SIZE                                   = {
   wan: [120, 46], edge: [150, 54], core: [150, 52], tor: [150, 50], host: [104, 48],
@@ -571,8 +617,8 @@ const BETWEEN = 48;
 /** Horizontal chrome inside a card (glyph + side pad) — keep in sync with render. */
 const CARD_CHROME = 38;
 
-                                                                                    
-                                                                
+
+
 
 /** Approximate text width for layout (matches render fitInBox char width). */
 function approxLabelW(label        , px = 11.5)         {
@@ -715,10 +761,17 @@ function layoutBusBands(m          , segs           )         {
 function hasFabric(m          )          {
   return m.devices.some((d) => d.tier === "wan" || d.tier === "edge" || d.tier === "core");
 }
+
+/**
+ * The bus-band layout only knows segment members, gives each segment a band of its
+ * own, and has no rows to run cables between. Anything else uses the tiered rows.
+ */
+function usesBusBands(m          )          {
+  if (!m.segments?.length || m.links.length || hasFabric(m)) return false;
+  return m.devices.every((d) => m.segments .filter((s) => s.members.some((x) => x.device === d.id)).length === 1);
+}
 function layoutModel(m          )         {
-  // The bus layout only knows segment members, and has no rows to run cables between.
-  const inSegment = new Set(m.segments?.flatMap((s) => s.members.map((x) => x.device)));
-  if (m.segments?.length && !hasFabric(m) && !m.links.length && m.devices.every((d) => inSegment.has(d.id))) {
+  if (m.segments && usesBusBands(m)) {
     return layoutBusBands(m, m.segments);
   }
 
@@ -773,9 +826,9 @@ function layoutModel(m          )         {
  * Line jumps mark the crossings that remain. It does NOT minimise crossings
  * (no node/lane reordering).
  */
-                                                                   
 
-                                                                                   
+
+
 
 /** Rows top to bottom: default centre y, and the extent of its cards around it. */
 const ROW_SPEC                                                        = [
@@ -838,23 +891,23 @@ function portWidth(m          , d        )         {
   return 2 * PORT_INSET + PORT_PITCH * (Math.max(up, down) + same);
 }
 
-                                                                                                  
-                       
-                                                                        
-                      
-                                                                                
-                                             
-                                                                               
-                   
- 
-                           
-                       
-                                           
-                                  
-                       
-                                                         
-                
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** Choose ports, channels and lanes. Needs x and w on every device, not y. */
 function planLinks(m          )           {
@@ -1067,8 +1120,8 @@ function pathD(pts      , myIdx        , allSegs         , jumps = true, r = 5) 
  *
  * Callout = last octet only (class C is on the tube). Flag bar "|".
  */
-                                               
-                                         
+
+
 
 const TUBE_H = 20;
 const BAND_GAP = 52;
@@ -1076,36 +1129,41 @@ const SIDE_PAD = 56;
 const ARM_DX = 64;
 const ARM_DY = 28;
 const FLAG_HALF = 11;
+const DROP_GAP = 8;
+const STEP_OUT = 9;    // above the first cable lane, which starts 20 below a card
 
-                           
-                 
-                
-                     
-                
-             
-               
-                     
-                                                                           
-                      
- 
 
-                             
-             
-               
-                  
-                
-            
-             
-             
-                    
- 
 
-                              
-                      
-                 
-               
-               
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** Class C on tube → callout last octet only. */
 function hostOctet(addr         )                     {
@@ -1127,7 +1185,12 @@ function shouldDrop(m          , deviceId        , segmentHasHost         )     
   if (!segmentHasHost) return true;
   return false;
 }
-function layoutTubes(m          , colorAt                       )              {
+
+/**
+ * `avoid` is text already on the page (rack names) that callouts must keep off;
+ * `cables` are lines a drop must not run along.
+ */
+function layoutTubes(m          , colorAt                       , avoid             = [], cables              = [])              {
   const segs = resolveSegments(m);
   const byId = new Map(m.devices.map((d) => [d.id, d]));
   const tubes               = [];
@@ -1144,12 +1207,31 @@ function layoutTubes(m          , colorAt                       )              {
   // Track the bottom of the previous tube so later tubes stack cleanly
   // when host bands leave a shared gap.
   let prevTubeBottom = -Infinity;
+  // With rows of other devices about, a tube goes below all of them: it spans the
+  // whole drawing, so anywhere higher it would run through a row.
+  const banded = usesBusBands(m);
+  const lowest = Math.max(...m.devices.map((d) => (d.y ?? 0) + (d.h ?? 0) / 2));
+  const dropXs           = [];
+
+  /** Could a drop run down `x` over `ys` without touching another card, drop or cable? */
+  const clear = (x        , [y0, y1]          , dev        )          =>
+    dropXs.every((v) => Math.abs(v - x) >= DROP_GAP)
+    && m.devices.every((d) => d === dev || Math.abs(x - d.x ) >= d.w  / 2 + 8 || d.y  + d.h  / 2 <= y0 || d.y  - d.h  / 2 >= y1)
+    && cables.every(({ a, b }) => a.x !== b.x || Math.abs(a.x - x) >= DROP_GAP || Math.max(a.y, b.y) <= y0 || Math.min(a.y, b.y) >= y1);
+  /** Nearest clear x to `want` within lo..hi. */
+  const clearX = (dev        , want        , lo        , hi        , ys          )                     => {
+    for (let k = 0; k <= hi - lo; k += 2) {
+      const x = [want - k, want + k].find((c) => c >= lo && c <= hi && clear(c, ys, dev));
+      if (x !== undefined) return x;
+    }
+    return undefined;
+  };
 
   segs.forEach((seg, si) => {
-               
-                                                                       
-                                                
-      
+
+
+
+
     const raw       = [];
     for (const mem of seg.members) {
       const d = byId.get(mem.device);
@@ -1176,16 +1258,13 @@ function layoutTubes(m          , colorAt                       )              {
 
     // First segment (or hosts above mid): tube under hosts.
     // Later segments with hosts below previous content: tube above those hosts.
-    const hostsAbove = si === 0 || maxBottom < prevTubeBottom + 200;
-    // More reliable: if host centres sit above where we'd place a stacked tube
-    // after prevTubeBottom, treat as hosts-above; else hosts-below.
     const midY = placed.reduce((s, p) => s + (p.yTop + p.yBottom) / 2, 0) / placed.length;
-    const hostsAreAbove = si === 0 || midY < (prevTubeBottom > 0 ? prevTubeBottom + 80 : Infinity);
+    const hostsAreAbove = !banded || si === 0 || midY < (prevTubeBottom > 0 ? prevTubeBottom + 80 : Infinity);
 
     let tubeTop        ;
     let tubeBottom        ;
     if (hostsAreAbove) {
-      tubeTop = Math.max(maxBottom + BAND_GAP, prevTubeBottom + BAND_GAP);
+      tubeTop = Math.max((banded ? maxBottom : lowest) + BAND_GAP, prevTubeBottom + BAND_GAP);
       tubeBottom = tubeTop + TUBE_H;
     } else {
       // Tube sits above this segment's hosts; drops run down to clients.
@@ -1206,22 +1285,28 @@ function layoutTubes(m          , colorAt                       )              {
     const seen = new Map                ();
 
     const drops             = [];
-    placed.forEach((p, i) => {
+    placed.forEach((p) => {
       const nth = seen.get(p.device) ?? 0;
       seen.set(p.device, nth + 1);
       const total = totals.get(p.device) ?? 1;
       const fan = total > 1 ? (nth - (total - 1) / 2) * 12 : 0;
-      const x = p.dx + fan;
+      const dev = byId.get(p.device) , want = p.dx + fan;
+      const ys = hostsAreAbove ? [p.yBottom, tubeTop] : [tubeBottom, p.yTop];
+      const lo = dev.x  - dev.w  / 2 + 10, hi = dev.x  + dev.w  / 2 - 10;
+      const straight = clearX(dev, want, lo, hi, ys);
+      // Straight down if possible. Otherwise other cards fill the way: step out just
+      // below this one and go round them, rather than running behind them.
+      const step = p.yBottom + STEP_OUT + 4 * (dropXs.length % 2);
+      const round = straight === undefined && hostsAreAbove
+        ? clearX(dev, want, globalMinX - SIDE_PAD + 20, globalMaxX + SIDE_PAD - 20, [step, tubeTop]) : undefined;
+      const x = straight ?? (round === undefined ? want : clearX(dev, want, lo, hi, [p.yBottom, step]) ?? want);
+      dropXs.push(round ?? x);
 
       // Spur root always on the device where the drop attaches.
-      const iface     = hostsAreAbove
-        ? { x, y: p.yBottom }
-        : { x, y: p.yTop };
-      const tubeAttach     = hostsAreAbove
-        ? { x, y: tubeTop }
-        : { x, y: tubeBottom };
-      // Path: device → tube (renderer doesn't care about direction for stroke)
-      const path       = [iface, tubeAttach];
+      const iface     = { x, y: hostsAreAbove ? p.yBottom : p.yTop };
+      const attachY = hostsAreAbove ? tubeTop : tubeBottom;
+      const path       = round === undefined ? [iface, { x, y: attachY }]
+        : [iface, { x, y: step }, { x: round, y: step }, { x: round, y: attachY }];
 
       drops.push({
         device: p.device,
@@ -1230,7 +1315,6 @@ function layoutTubes(m          , colorAt                       )              {
         addr: p.addr,
         path,
         spurRoot: iface,
-        spurRight: i % 2 === 0,
         hostsAbove: hostsAreAbove,
       });
     });
@@ -1249,21 +1333,45 @@ function layoutTubes(m          , colorAt                       )              {
 
   tubes.sort((a, b) => a.y - b.y);
 
-  if (tubes.length) {
-    for (const t of tubes) {
-      for (const d of t.drops) {
-        const armEnd = d.spurRoot.x + (d.spurRight ? ARM_DX : -ARM_DX);
-        padL = Math.max(padL, globalMinX - Math.min(d.spurRoot.x, armEnd) + 80);
-        padR = Math.max(padR, Math.max(d.spurRoot.x, armEnd) - globalMaxX + 80);
+  // ---- callouts ----
+  const cards             = m.devices.filter((d) => d.x != null && d.y != null)
+    .map((d) => ({ x0: d.x  - d.w  / 2, x1: d.x  + d.w  / 2, y0: d.y  - d.h  / 2, y1: d.y  + d.h  / 2 }));
+  const half = TUBE_H / 2;
+  const boxes             = tubes.map((t) => ({ x0: t.x1 - half, x1: t.x2 + half, y0: t.y - half, y1: t.y + half + (t.subnet ? 18 : 0) }));
+  const space = labelSpace([...cards, ...boxes, ...avoid], [...cables, ...tubes.flatMap((t) => t.drops.flatMap((d) =>
+    dropLines(d, `${t.id} ${d.device} ${d.port ?? ""}`)))]);
+  for (const t of tubes) t.drops.forEach((d, i) => {
+    const lines = calloutLines(d);
+    if (!lines.length) return;
+    const textW = Math.max(...lines.map((l) => l.length)) * 6.5, h = Math.max(FLAG_HALF * 2, lines.length * 12 + 2);
+    const down = d.hostsAbove ? 1 : -1, room = Math.abs(d.path[d.path.length - 1].y - d.path[0].y) - h / 2 - 3;
+    const options                                                                      = [];
+    for (let dy = ARM_DY; dy === ARM_DY || dy <= room; dy += 8)
+      for (const dx of [ARM_DX, 40, 22, 90, 120]) for (const right of i % 2 === 0 ? [true, false] : [false, true]) {
+        const side = right ? 1 : -1, x = d.spurRoot.x + side * dx, y = d.spurRoot.y + down * dy, end = x + side * (textW + 9);
+        options.push({ flag: { x, y, right }, box: { x0: Math.min(x, end) - 2, x1: Math.max(x, end) + 2, y0: y - h / 2, y1: y + h / 2 } });
       }
-    }
-  }
+    // The arm must not run behind a card either.
+    const armClear = ({ flag }              ) => [0.2, 0.4, 0.6, 0.8].every((k) => {
+      const x = d.spurRoot.x + (flag.x - d.spurRoot.x) * k, y = d.spurRoot.y + (flag.y - d.spurRoot.y) * k;
+      return cards.every((c) => x <= c.x0 || x >= c.x1 || y <= c.y0 || y >= c.y1);
+    });
+    const open = options.filter(armClear);
+    const { flag, box } = space.place(open.length ? open : options, `${t.id} ${d.device} ${d.port ?? ""}`);
+    d.flag = flag;
+    boxes.push(box);
+    padL = Math.max(padL, globalMinX - box.x0 + 16);
+    padR = Math.max(padR, box.x1 - globalMaxX + 16);
+  });
 
   const bottom = tubes.length
     ? Math.max(...tubes.map((t) => t.y + TUBE_H / 2 + 40), ...m.devices.map((d) => (d.y ?? 0) + (d.h ?? 0) / 2 + 40))
     : 0;
-  return { tubes, bottom, padL, padR };
+  return { tubes, bottom, padL, padR, boxes };
 }
+const dropLines = (d          , owner        )              => d.path.slice(1).map((b, i) => ({ a: d.path[i], b, owner }));
+
+const calloutLines = (d          )           => [d.portLabel, d.addr].filter((x)              => !!x);
 const hasTubes = (m          )          => resolveSegments(m).length > 0;
 function segmentAnnotatedPorts(m          )              {
   const out = new Set        ();
@@ -1314,22 +1422,20 @@ function drawTubesSvg(tubes              , S       )           {
     for (const d of t.drops) {
       const a = d.path[0] , b = d.path[d.path.length - 1] ;
       out.push(
-        `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" ` +
-        `stroke="${col}" stroke-width="1.7" stroke-linecap="round"/>`,
+        `<polyline points="${d.path.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" ` +
+        `stroke="${col}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
       );
       out.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="2.5" fill="${col}"/>`);
       out.push(
         `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="2.8" fill="${S.bg}" stroke="${col}" stroke-width="1.6"/>`,
       );
 
-      const lines = [d.portLabel, d.addr].filter(Boolean)            ;
-      if (!lines.length) continue;
+      const lines = calloutLines(d);
+      if (!d.flag) continue;
 
       const root = d.spurRoot;
-      const dir = d.spurRight ? 1 : -1;
-      const barX = root.x + dir * ARM_DX;
-      // Flag opens into free air: below host when hosts above tube, above host when below.
-      const barMidY = root.y + (d.hostsAbove ? ARM_DY : -ARM_DY);
+      const { x: barX, y: barMidY, right } = d.flag;
+      const dir = right ? 1 : -1;
       out.push(
         `<line x1="${root.x.toFixed(1)}" y1="${root.y.toFixed(1)}" ` +
         `x2="${barX.toFixed(1)}" y2="${barMidY.toFixed(1)}" ` +
@@ -1341,7 +1447,7 @@ function drawTubesSvg(tubes              , S       )           {
         `stroke="${col}" stroke-width="1.5" stroke-linecap="square"/>`,
       );
       const tx = barX + dir * 7;
-      const anchor = d.spurRight ? "start" : "end";
+      const anchor = right ? "start" : "end";
       const halo = `paint-order="stroke" stroke="${S.bg}" stroke-width="3.2" stroke-linejoin="round"`;
       const lineH = 12;
       const textTop = barMidY - ((lines.length - 1) * lineH) / 2;
@@ -1406,8 +1512,8 @@ function expandHeightForTubes(baseH        , tubes             )         {
  * NOT crossing-minimising between levels: devices keep author order within a
  * level. Approach lanes into a container ARE ordered to avoid self-crossing.
  */
-                                                                           
-                                         
+
+
 
 // Infinite-paper geometry: generous, not page-constrained.
 const BASE_W = 196, BASE_H = 64;
@@ -1500,30 +1606,33 @@ function serviceIndex(m          , res                         )                
   return new Map(keys.map((k, i) => [k, i]));
 }
 
-const textW = (s        , px        ) => px * 0.58 * s.length;
+const textW = (s        , px        ) => px * 0.61 * s.length;
+const plural = (n        , word        )         => `${n} ${word}${n === 1 ? "" : "S"}`;
 
 /** A socket = one service a host exposes, on a host that declares no services. */
-                                                                               
+
 
 /** A service row inside a container card. Flows land on its edge. */
-                             
-                                                                            
-                                                                               
-                
- 
 
-                                
-                       
-                
-                                    
-                 
-                    
-                     
-                             
-                                                                                      
-                            
-                                                                         
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * Once there are more services than palette entries, colour alone stops being
@@ -1534,8 +1643,12 @@ const textW = (s        , px        ) => px * 0.58 * s.length;
  */
 const DASHES = ["", "7 4", "2 3", "10 3 2 3"];
 const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % DASHES.length];
-function layoutTraffic(m          , S       )                {
-  const flows = m.flows ?? [];
+function layoutTraffic(model          , S       )                {
+  const flows = model.flows ?? [];
+  // A switch with no flows says nothing here, but a service nobody reaches is a
+  // fact worth seeing, so hosts that declare services always stay.
+  const talks = new Set(flows.flatMap((f) => [f.from, f.to]));
+  const m           = { ...model, devices: model.devices.filter((d) => talks.has(d.id) || d.services?.length) };
   const pal = S.servicePalette ?? S.vlanPalette ?? ["#2563eb"];
   const resolved = new Map                    (flows.map((f) => [f, resolveFlow(m, f)]));
   const svcIdx = serviceIndex(m, resolved);
@@ -1544,15 +1657,36 @@ function layoutTraffic(m          , S       )                {
   const svcColor = (f      ) => colorOf(serviceKey(resolved.get(f) ));
   const svcDash = (f      ) => dashOf(serviceKey(resolved.get(f) ));
 
+  const { level } = layerFlows(m);
+  const rise = (f      ) => level.get(f.to)  - level.get(f.from) ;
+
+  // ---- sockets (hosts that declare no services): ordering is x-independent
+  const socketsOf = new Map                  ();
+  for (const f of flows) {
+    const r = resolved.get(f) ;
+    if (r.svcId) continue;                       // lands on a row instead
+    const arr = socketsOf.get(f.to) ?? [];
+    const k = serviceKey(r);
+    if (!arr.includes(k)) arr.push(k);
+    socketsOf.set(f.to, arr);
+  }
+  for (const arr of socketsOf.values()) arr.sort();
   // ---- card sizing: a host with services becomes a container ----
   for (const d of m.devices) {
     const svcs = d.services ?? [];
+    const labelW = 42 + textW(d.label, 12) + 14;
     if (svcs.length) {
       const widest = Math.max(...svcs.map((s) => textW(s.name, 10.5) + textW(`${s.proto}/${s.port}`, 9.5) + 44));
-      d.w = Math.max(BASE_W, Math.min(360, widest));
+      d.w = Math.ceil(Math.max(BASE_W, widest, labelW + textW(plural(svcs.length, "SERVICE"), 8.5)));
       d.h = HEADER_H + svcs.length * ROW_H + 8;
     } else {
-      d.w = BASE_W; d.h = BASE_H;
+      d.w = Math.ceil(Math.max(BASE_W, labelW)); d.h = BASE_H;
+    }
+    // Room for the socket chips side by side; flows leaving downwards share the edge.
+    const chips = socketsOf.get(d.id) ?? [];
+    if (chips.length) {
+      const slots = chips.length + flows.filter((f) => f.from === d.id && rise(f) <= 0).length;
+      d.w = Math.ceil(Math.max(d.w, (slots + 1) * (6.4 * Math.max(...chips.map((c) => c.length)) + 20)));
     }
   }
 
@@ -1565,7 +1699,6 @@ function layoutTraffic(m          , S       )                {
   // own lane bank. Doing it in the obvious order instead leaves the lane band
   // overflowing into the level below, which routes flows backwards through the
   // very card they departed from.
-  const { level } = layerFlows(m);
   const maxLevel = Math.max(0, ...level.values());
   const byLevel             = Array.from({ length: maxLevel + 1 }, () => []);
   for (const d of m.devices) byLevel[level.get(d.id) ].push(d);
@@ -1606,7 +1739,6 @@ function layoutTraffic(m          , S       )                {
   // just below, or drops into it from the level itself. Any other flow would
   // drive a long vertical through the cards in between, so it goes round them in
   // a channel of its own. The canvas grows to hold the channels.
-  const rise = (f      ) => level.get(f.to)  - level.get(f.from) ;
   const channelX = new Map              ();
   if (m.devices.length) {
     const left = Math.min(...m.devices.map((d) => d.x  - d.w  / 2 - corridorOf(d)));
@@ -1625,17 +1757,6 @@ function layoutTraffic(m          , S       )                {
     W = Math.max(W + shift, ...[...channelX.values()].map((x) => x + CHANNEL_EDGE));
   }
 
-  // ---- sockets (hosts that declare no services): ordering is x-independent
-  const socketsOf = new Map                  ();
-  for (const f of flows) {
-    const r = resolved.get(f) ;
-    if (r.svcId) continue;                       // lands on a row instead
-    const arr = socketsOf.get(f.to) ?? [];
-    const k = serviceKey(r);
-    if (!arr.includes(k)) arr.push(k);
-    socketsOf.set(f.to, arr);
-  }
-  for (const arr of socketsOf.values()) arr.sort();
   // Flows to the same or a lower level leave by the bottom edge, which they share
   // with the sockets: those heading left go before the sockets, the rest after.
   const toward = (f      ) => channelX.get(f) ?? to(f).x ;
@@ -1792,7 +1913,7 @@ function layoutTraffic(m          , S       )                {
     dash: dashFor(i, pal.length),
   }));
 
-  return { W, H, flows, resolved, routes, sockets, rows, color: svcColor, dash: svcDash, legend };
+  return { W, H, devices: m.devices, flows, resolved, routes, sockets, rows, color: svcColor, dash: svcDash, legend };
 }
 
 /** The longest segment of a polyline — kept for callers that want pure max length. */
@@ -1815,7 +1936,7 @@ function longestSegment(pts      )           {
  */
 function labelSegment(pts      , minLen = 28)           {
   if (pts.length < 2) return [pts[0] ?? { x: 0, y: 0 }, pts[0] ?? { x: 0, y: 0 }];
-                                                                    
+
   const segs        = [];
   let total = 0;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -1896,7 +2017,7 @@ function arrowHead(tip    , from    , col        , size = ARROW)         {
 
 
 /** A vertical run of some other flow — what a horizontal run has to hop over. */
-                                                            
+
 
 /** Vertical runs of each route, indexed alongside `routes`. */
 function verticalRuns(routes        )           {
@@ -1961,10 +2082,40 @@ function path(pts      , r = PATH_CORNER_R, foreignV         = [])         {
   lineTo(pts[pts.length - 1]);
   return d;
 }
+
+/**
+ * Service legend plus the how-to-read-it note, both wrapped to fit x0..x1.
+ * `y` is the first baseline; `height` runs from there to the canvas edge.
+ */
+function trafficFooter(S       , legend                         , note        , x0        , x1        , y        )                                    {
+  const svg = [`<text x="${x0}" y="${y.toFixed(1)}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}" letter-spacing="1">SERVICES</text>`];
+  let lx = x0 + 88, row = 0;
+  for (const { svc, label, color, dash } of legend) {
+    const t = label ? `${svc} · ${label}` : svc, need = 40 + textW(t, 10);
+    if (lx + need > x1 && lx > x0 + 88) { lx = x0 + 88; row++; }
+    const ry = y + row * 15;
+    svg.push(`<line x1="${lx.toFixed(1)}" y1="${(ry - 3.5).toFixed(1)}" x2="${(lx + 20).toFixed(1)}" y2="${(ry - 3.5).toFixed(1)}" stroke="${color}" stroke-width="3.2" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
+    svg.push(`<text x="${(lx + 26).toFixed(1)}" y="${ry.toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
+    lx += need;
+  }
+  const lines           = [];
+  for (const part of note.split(" · ")) {
+    const last = lines[lines.length - 1];
+    if (last && textW(`${last} · ${part}`, 10) <= x1 - x0) lines[lines.length - 1] = `${last} · ${part}`;
+    else lines.push(part);
+  }
+  lines.forEach((line, i) => svg.push(`<text x="${x0}" y="${(y + row * 15 + 24 + i * 14).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(line)}</text>`));
+  return { svg, height: Math.max(62, row * 15 + 24 + (lines.length - 1) * 14 + 24) };
+}
 function renderModelTraffic(m          , themeName                 = "clean")         {
   const S = typeof themeName === "string" ? resolveTheme(themeName) : themeName;
   const T = layoutTraffic(m, S);
-  const { W, H, flows, routes, sockets, rows, color: svcColor, legend } = T;
+  const { flows, routes, sockets, rows, color: svcColor, legend } = T;
+
+  const head = `TRAFFIC · L4 FLOWS · ${plural(T.devices.length, "HOST")} · ${plural(flows.length, "FLOW")} · ${plural(legend.length, "SERVICE")}`;
+  const W = Math.max(T.W, MARGIN * 2 + Math.max(textW(head, 10) + head.length, textW(m.title, 14) + m.title.length * 0.4));
+  const footer = trafficFooter(S, legend, "○ OPENS THE CONNECTION · ARROWHEAD LANDS ON THE LISTENING ROW/PORT · SO INBOUND AND OUTBOUND ARE BOTH READABLE FROM ONE LINE", MARGIN, W - MARGIN, T.H - 62);
+  const H = T.H - 62 + footer.height;
 
   const out           = [`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
   if (S.shadow)
@@ -1995,7 +2146,7 @@ function renderModelTraffic(m          , themeName                 = "clean")   
   }
 
   // host cards
-  for (const d of m.devices) {
+  for (const d of T.devices) {
     const cx = d.x , cy = d.y , w = d.w , h = d.h , kc = KIND_COLOR[d.kind];
     const filt = S.shadow ? ' filter="url(#sh)"' : "";
     const x0 = cx - w / 2, y0 = cy - h / 2;
@@ -2003,10 +2154,11 @@ function renderModelTraffic(m          , themeName                 = "clean")   
     out.push(`<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${w}" height="${h}" rx="${S.radius}" fill="${S.cardFill}" stroke="${S.cardStroke}" stroke-width="${S.cardStrokeW}"${filt}/>`);
     const gy = isContainer ? y0 + HEADER_H / 2 : cy;
     out.push(GLYPH[d.kind](x0 + 22, gy - (S.showMgmt && d.mgmt && !isContainer ? 7 : 0), 16, S.chipStroke ?? kc, "none", 1.4));
-    out.push(`<text x="${(x0 + 42).toFixed(1)}" y="${gy.toFixed(1)}" font-size="12" fill="${S.text}" font-weight="700" dominant-baseline="middle">${esc(d.label)}</text>`);
+    const ly = S.showMgmt && d.mgmt && !isContainer ? gy - 7 : gy;
+    out.push(`<text x="${(x0 + 42).toFixed(1)}" y="${ly.toFixed(1)}" font-size="12" fill="${S.text}" font-weight="700" dominant-baseline="middle">${esc(d.label)}</text>`);
     if (isContainer) {
       out.push(`<line x1="${x0.toFixed(1)}" y1="${(y0 + HEADER_H).toFixed(1)}" x2="${(x0 + w).toFixed(1)}" y2="${(y0 + HEADER_H).toFixed(1)}" stroke="${S.cardStroke}" stroke-width="1"/>`);
-      out.push(`<text x="${(x0 + w - 10).toFixed(1)}" y="${gy.toFixed(1)}" font-size="8.5" text-anchor="end" fill="${S.sub}" font-family="${S.mono}" dominant-baseline="middle">${d.services .length} SERVICES</text>`);
+      out.push(`<text x="${(x0 + w - 10).toFixed(1)}" y="${gy.toFixed(1)}" font-size="8.5" text-anchor="end" fill="${S.sub}" font-family="${S.mono}" dominant-baseline="middle">${plural(d.services .length, "SERVICE")}</text>`);
     } else if (S.showMgmt && d.mgmt) {
       out.push(`<text x="${(x0 + 42).toFixed(1)}" y="${(cy + 11).toFixed(1)}" font-size="9" fill="${S.sub}" font-family="${S.mono}">${esc(d.mgmt)}</text>`);
     }
@@ -2029,23 +2181,10 @@ function renderModelTraffic(m          , themeName                 = "clean")   
     out.push(arrowHead(tip, approachRef(pts), svcColor(f)));
   });
 
-  // ---- legend ----
-  const ly = H - 62;
-  out.push(`<text x="${MARGIN}" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}" letter-spacing="1">SERVICES</text>`);
-  let lx = MARGIN + 88, lrow = 0;
-  for (const { svc, label, color: col, dash } of legend) {
-    const t = label ? `${svc} · ${label}` : svc;
-    const wNeeded = 40 + textW(t, 10.5);
-    if (lx + wNeeded > W - MARGIN) { lx = MARGIN + 88; lrow++; }
-    const y = ly + lrow * 15;
-    out.push(`<line x1="${lx.toFixed(1)}" y1="${(y - 3.5).toFixed(1)}" x2="${(lx + 20).toFixed(1)}" y2="${(y - 3.5).toFixed(1)}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
-    out.push(`<text x="${(lx + 26).toFixed(1)}" y="${y.toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
-    lx += wNeeded;
-  }
-  out.push(`<text x="${MARGIN}" y="${(ly + lrow * 15 + 24).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">○ OPENS THE CONNECTION · ARROWHEAD LANDS ON THE LISTENING ROW/PORT · SO INBOUND AND OUTBOUND ARE BOTH READABLE FROM ONE LINE</text>`);
+  out.push(...footer.svg);
 
   out.push(`<text x="${MARGIN}" y="${(MARGIN - 46).toFixed(1)}" font-size="14" fill="${S.text}" font-weight="700" letter-spacing="0.4">${esc(m.title)}</text>`);
-  out.push(`<text x="${MARGIN}" y="${(MARGIN - 28).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">TRAFFIC · L4 FLOWS · ${m.devices.length} HOSTS · ${flows.length} FLOWS · ${legend.length} SERVICES</text>`);
+  out.push(`<text x="${MARGIN}" y="${(MARGIN - 28).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">${head}</text>`);
 
   out.push("</svg>");
   return out.join("\n");
@@ -2072,8 +2211,8 @@ function renderModelTraffic(m          , themeName                 = "clean")   
  * isometric game/dashboard art uses to keep icons legible). Racks become
  * shallow platforms under their member devices.
  */
-                                                       
-                                         
+
+
 
 const COS30 = Math.cos(Math.PI / 6);
 const SIN30 = 0.5;
@@ -2093,7 +2232,7 @@ function mix(hexA        , hexB        , t        )         {
   return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
 }
 
-                                                                                            
+
 function isoBox(cx        , cy        , w        , h        , H        )         {
   const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
   return {
@@ -2120,7 +2259,7 @@ function boxFaces(b        , top        , right        , left        , stroke   
  * arbitrary origin, so translate it into positive space and size the viewBox
  * to the content ("infinite paper" — the drawing is never squeezed to a page).
  */
-                                                                                                 
+
 function fit(allPts      , footer        )         {
   const minX = Math.min(...allPts.map((p) => p.x)), maxX = Math.max(...allPts.map((p) => p.x));
   const minY = Math.min(...allPts.map((p) => p.y)), maxY = Math.max(...allPts.map((p) => p.y));
@@ -2193,6 +2332,9 @@ function rayHitPolygon(A    , B    , poly      )            {
   return hit;
 }
 
+/** Canvas width the header text needs. */
+const headerW = (title        , tag        )         => 36 + Math.max(8 * title.length, 7.4 * tag.length);
+
 function header(S       , title        , tag        )           {
   return [
     `<text x="18" y="24" font-size="12.5" fill="${S.text}" font-weight="700" letter-spacing="0.4">${esc(title)}</text>`,
@@ -2223,6 +2365,8 @@ function renderModelIso(m          , themeName                 = "clean")       
   for (const pts of projRoutes) allPts.push(...pts);
 
   const C = fit(allPts, 0);   // stats live in the header; no footer band needed
+  const tag = `${plural(m.devices.length, "NODE")} · ${plural(m.links.length, "LINK")} · ISOMETRIC`;
+  C.W = Math.max(C.W, headerW(m.title, tag));
   const out           = [`<svg viewBox="0 0 ${C.W.toFixed(0)} ${C.H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
   out.push(`<rect width="${C.W.toFixed(0)}" height="${C.H.toFixed(0)}" fill="${S.bg}"/>`);
 
@@ -2252,7 +2396,7 @@ function renderModelIso(m          , themeName                 = "clean")       
   });
 
   out.push(...drawBlocks(m.devices, devBox, C, S));
-  out.push(...header(S, m.title, `${m.devices.length} NODES · ${m.links.length} LINKS · ISOMETRIC`));
+  out.push(...header(S, m.title, tag));
   out.push("</svg>");
   return out.join("\n");
 }
@@ -2264,7 +2408,7 @@ function renderTrafficIso(m          , themeName                 = "clean")     
 
   const allPts       = [];
   const devBox = new Map                ();
-  for (const d of m.devices) {
+  for (const d of T.devices) {
     const b = isoBox(d.x , d.y , d.w , d.h , BLOCK_H);
     devBox.set(d.id, b);
     allPts.push(...corners(b));
@@ -2274,7 +2418,11 @@ function renderTrafficIso(m          , themeName                 = "clean")     
   const projSockets = T.sockets.map((s) => ({ ...s, at: proj(s.at.x, s.at.y) }));
   allPts.push(...projSockets.map((s) => s.at));
 
-  const C = fit(allPts, 108);   // footer room for the (wrapping) service legend
+  const C = fit(allPts, 0);
+  const tag = `TRAFFIC · L4 FLOWS · ${plural(T.flows.length, "FLOW")} · ${plural(T.legend.length, "SERVICE")} · ISOMETRIC`;
+  C.W = Math.max(C.W, headerW(m.title, tag));
+  const footer = trafficFooter(S, T.legend, "○ OPENS THE CONNECTION · ▶ DIRECTION OF TRAFFIC · ARROWHEAD LANDS ON THE LISTENING PORT", 18, C.W - 18, C.H + 46);
+  C.H += 46 + footer.height;
   const out           = [`<svg viewBox="0 0 ${C.W.toFixed(0)} ${C.H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
   out.push(`<rect width="${C.W.toFixed(0)}" height="${C.H.toFixed(0)}" fill="${S.bg}"/>`);
 
@@ -2303,7 +2451,7 @@ function renderTrafficIso(m          , themeName                 = "clean")     
     out.push(`<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="4.5" fill="${S.bg}" stroke="${col}" stroke-width="2.25"/>`);
   });
 
-  out.push(...drawBlocks(m.devices, devBox, C, S));
+  out.push(...drawBlocks(T.devices, devBox, C, S));
 
   // Arrowheads ride ON TOP of the blocks: in a projected scene the terminal end
   // can otherwise fall behind whatever block sits in front of it.
@@ -2336,22 +2484,9 @@ function renderTrafficIso(m          , themeName                 = "clean")     
     out.push(labelAlong(p, q, text, col, S, 8.5, 4));
   });
 
-  // service legend (wraps — a vendor port table can carry a lot of services)
-  const ly = C.H - 62;
-  out.push(`<text x="18" y="${ly.toFixed(1)}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}" letter-spacing="1">SERVICES</text>`);
-  let lx = 100, lrow = 0;
-  for (const { svc, label, color, dash } of T.legend) {
-    const t = label ? `${svc} · ${label}` : svc;
-    const need = 40 + 6.1 * t.length;
-    if (lx + need > C.W - 18) { lx = 100; lrow++; }
-    const y = ly + lrow * 15;
-    out.push(`<line x1="${lx.toFixed(1)}" y1="${(y - 3.5).toFixed(1)}" x2="${(lx + 20).toFixed(1)}" y2="${(y - 3.5).toFixed(1)}" stroke="${color}" stroke-width="3.2" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
-    out.push(`<text x="${(lx + 26).toFixed(1)}" y="${y.toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
-    lx += need;
-  }
-  out.push(`<text x="18" y="${(ly + lrow * 15 + 22).toFixed(1)}" font-size="10" fill="${S.sub}" font-family="${S.mono}">○ OPENS THE CONNECTION · ▶ DIRECTION OF TRAFFIC · ARROWHEAD LANDS ON THE LISTENING PORT</text>`);
+  out.push(...footer.svg);
 
-  out.push(...header(S, m.title, `TRAFFIC · L4 FLOWS · ${T.flows.length} FLOWS · ${T.legend.length} SERVICES · ISOMETRIC`));
+  out.push(...header(S, m.title, tag));
   out.push("</svg>");
   return out.join("\n");
 }
@@ -2395,7 +2530,7 @@ function renderTrafficIso(m          , themeName                 = "clean")     
  * optional where it can be inferred from kind (cloud→wan, firewall/router→edge,
  * host kinds→host, a switch→core at top level / tor inside a rack).
  */
-                                                                                                                    
+
 
 const KINDS = new Set        (["cloud", "router", "firewall", "switch", "server", "storage", "ap", "desktop", "camera"]);
 const TIERS = new Set        (["wan", "edge", "core", "tor", "host"]);
@@ -2423,9 +2558,26 @@ function splitPort(tok        )                               {
   const i = tok.indexOf(".");
   return i < 0 ? [tok, undefined] : [tok.slice(0, i), tok.slice(i + 1)];
 }
+
+
+
+
+
+
+
+
+/** Reject leftovers after a quoted name: a misspelled option would otherwise vanish silently. */
+function checkOptions(rest        , options          , ln        )       {
+  const words = rest.split(/\s+/).filter(Boolean);
+  for (let k = 0; k < words.length; k += 2) {
+    if (!options.includes(words[k])) throw new Error(`line ${ln}: unexpected "${words[k]}" (have: ${options.join(", ")})`);
+    if (words[k + 1] === undefined) throw new Error(`line ${ln}: "${words[k]}" needs a value`);
+  }
+}
 function parseNet(src        )           {
   const lines = src.split(/\r?\n/);
   const model           = { title: "Untitled", devices: [], links: [], racks: [] };
+  const lineOf = new Map                ();   // for errors found after parsing
   let i = 0;
 
   // ---- frontmatter ----
@@ -2433,11 +2585,16 @@ function parseNet(src        )           {
     i = 1;
     for (; i < lines.length && lines[i].trim() !== "---"; i++) {
       const m = lines[i].match(/^\s*([\w-]+)\s*:\s*(.*)$/);
-      if (!m) continue;
+      if (!m) {
+        if (!lines[i].trim() || lines[i].trim().startsWith("#")) continue;
+        throw new Error(`line ${i + 1}: expected "title: ..." or "theme: ..." before the closing "---" → ${lines[i].trim()}`);
+      }
       const key = m[1].toLowerCase(), val = m[2].trim();
       if (key === "title") model.title = val;
       else if (key === "theme") model.theme = val;
+      else throw new Error(`line ${i + 1}: unknown setting "${m[1]}" (have: title, theme)`);
     }
+    if (i >= lines.length) throw new Error('line 1: the opening "---" has no closing "---"');
     i++; // consume closing ---
   }
 
@@ -2481,6 +2638,7 @@ function parseNet(src        )           {
       if (!m) throw new Error(`line ${ln}: expected "port <id> \\"<name>\\"" or "service <id> \\"<name>\\" <proto>/<port>" inside device block → ${header}`);
       const [, id, name, rest] = m;
       if (tf.dev.ports .some((p) => p.id === id)) throw new Error(`line ${ln}: duplicate port "${id}" on device "${tf.dev.id}"`);
+      checkOptions(rest, ["speed", "media", "addr"], ln);
       const port       = { id, name };
       const sm = rest.match(/\bspeed\s+(\S+)/);
       if (sm) { if (!SPEEDS.has(sm[1].toUpperCase())) throw new Error(`line ${ln}: unknown speed "${sm[1]}"`); port.speed = sm[1].toUpperCase()         ; }
@@ -2504,6 +2662,7 @@ function parseNet(src        )           {
         ...(m[2]?.includes("tagged") ? { tagged: true } : {}),
         ...(m[3] ? { addr: m[3] } : {}),
       });
+      lineOf.set(tf.vlan.members.at(-1) , ln);
       continue;
     }
     if (tf?.kind === "segment") {
@@ -2515,6 +2674,7 @@ function parseNet(src        )           {
         ...(port ? { port } : {}),
         ...(m[2] ? { addr: m[2] } : {}),
       });
+      lineOf.set(tf.segment.members.at(-1) , ln);
       continue;
     }
     if (tf?.kind === "bond") {
@@ -2571,6 +2731,7 @@ function parseNet(src        )           {
       if (model.bonds.some((b) => b.id === id)) throw new Error(`line ${ln}: duplicate bond "${id}"`);
       const bond       = { id, device: m[2], memberPorts: [], ...(m[3] ? { mode: m[3] } : {}) };
       model.bonds.push(bond);
+      lineOf.set(bond, ln);
       stack.push({ kind: "bond", bond });
       continue;
     }
@@ -2599,6 +2760,7 @@ function parseNet(src        )           {
       }
       if (label) flow.label = label;
       (model.flows ??= []).push(flow);
+      lineOf.set(flow, ln);
       continue;
     }
 
@@ -2613,6 +2775,7 @@ function parseNet(src        )           {
       if (aPort) link.aPort = aPort;
       if (bPort) link.bPort = bPort;
       model.links.push(link);
+      lineOf.set(link, ln);
       continue;
     }
 
@@ -2622,6 +2785,7 @@ function parseNet(src        )           {
       const id = m[1], kindRaw = m[2].toLowerCase(), label = m[3], rest = m[4];
       if (model.devices.some((d) => d.id === id)) throw new Error(`line ${ln}: duplicate device id "${id}"`);
       if (!KINDS.has(kindRaw)) throw new Error(`line ${ln}: unknown kind "${m[2]}"`);
+      checkOptions(rest, ["tier", "mgmt"], ln);
       const kind = kindRaw        ;
       const dev         = { id, kind, label, tier: "host" };
       const tm = rest.match(/\btier\s+(\S+)/);
@@ -2645,7 +2809,7 @@ function parseNet(src        )           {
 
   if (stack.length) throw new Error(`unexpected end of file: unclosed "${stack[stack.length - 1].kind}" block`);
 
-  validateModel(model);
+  validateModel(model, lineOf);
   return model;
 }
 
@@ -2653,16 +2817,18 @@ function parseNet(src        )           {
  * Cross-reference validation shared by the parser and by callers that build a
  * NetModel directly (e.g. the MCP `compile_net` tool) — links/vlan-members/
  * bond-members must resolve to real devices and, where a port id is given, a
- * real port on that device. Throws on the first problem found.
+ * real port on that device. Throws on the first problem found, with its line
+ * number when `lineOf` has one for the offending link, member, bond or flow.
  */
-function validateModel(model          )       {
+function validateModel(model          , lineOf                      )       {
+  const at = (item        )         => (lineOf?.has(item) ? `line ${lineOf.get(item)}: ` : "");
   const devById = new Map(model.devices.map((d) => [d.id, d]));
   const hasPort = (devId        , portId         ) => !portId || !!devById.get(devId)?.ports?.some((p) => p.id === portId);
   for (const l of model.links) {
-    if (!devById.has(l.a)) throw new Error(`link references unknown device "${l.a}"`);
-    if (!devById.has(l.b)) throw new Error(`link references unknown device "${l.b}"`);
-    if (!hasPort(l.a, l.aPort)) throw new Error(`link references unknown port "${l.a}.${l.aPort}"`);
-    if (!hasPort(l.b, l.bPort)) throw new Error(`link references unknown port "${l.b}.${l.bPort}"`);
+    if (!devById.has(l.a)) throw new Error(`${at(l)}link references unknown device "${l.a}"`);
+    if (!devById.has(l.b)) throw new Error(`${at(l)}link references unknown device "${l.b}"`);
+    if (!hasPort(l.a, l.aPort)) throw new Error(`${at(l)}link references unknown port "${l.a}.${l.aPort}"`);
+    if (!hasPort(l.b, l.bPort)) throw new Error(`${at(l)}link references unknown port "${l.b}.${l.bPort}"`);
   }
   // Ports are optional on vlan/segment members. When a port id is given AND the
   // device declares a ports list, it must resolve; freeform labels on port-less
@@ -2675,27 +2841,27 @@ function validateModel(model          )       {
   };
   for (const v of model.vlans ?? []) {
     for (const mem of v.members) {
-      if (!devById.has(mem.device)) throw new Error(`vlan ${v.id}: unknown device "${mem.device}"`);
-      if (!portOk(mem.device, mem.port)) throw new Error(`vlan ${v.id}: unknown port "${mem.device}.${mem.port}"`);
+      if (!devById.has(mem.device)) throw new Error(`${at(mem)}vlan ${v.id}: unknown device "${mem.device}"`);
+      if (!portOk(mem.device, mem.port)) throw new Error(`${at(mem)}vlan ${v.id}: unknown port "${mem.device}.${mem.port}"`);
     }
   }
   for (const s of model.segments ?? []) {
     for (const mem of s.members) {
-      if (!devById.has(mem.device)) throw new Error(`segment "${s.id}": unknown device "${mem.device}"`);
-      if (!portOk(mem.device, mem.port)) throw new Error(`segment "${s.id}": unknown port "${mem.device}.${mem.port}"`);
+      if (!devById.has(mem.device)) throw new Error(`${at(mem)}segment "${s.id}": unknown device "${mem.device}"`);
+      if (!portOk(mem.device, mem.port)) throw new Error(`${at(mem)}segment "${s.id}": unknown port "${mem.device}.${mem.port}"`);
     }
   }
   for (const b of model.bonds ?? []) {
-    if (!devById.has(b.device)) throw new Error(`bond "${b.id}": unknown device "${b.device}"`);
-    for (const p of b.memberPorts) if (!hasPort(b.device, p)) throw new Error(`bond "${b.id}": unknown port "${b.device}.${p}"`);
+    if (!devById.has(b.device)) throw new Error(`${at(b)}bond "${b.id}": unknown device "${b.device}"`);
+    for (const p of b.memberPorts) if (!hasPort(b.device, p)) throw new Error(`${at(b)}bond "${b.id}": unknown port "${b.device}.${p}"`);
   }
   for (const f of model.flows ?? []) {
-    if (!devById.has(f.from)) throw new Error(`flow references unknown device "${f.from}"`);
-    if (!devById.has(f.to)) throw new Error(`flow references unknown device "${f.to}"`);
-    if (f.from === f.to) throw new Error(`flow "${f.from}" targets itself`);
+    if (!devById.has(f.from)) throw new Error(`${at(f)}flow references unknown device "${f.from}"`);
+    if (!devById.has(f.to)) throw new Error(`${at(f)}flow references unknown device "${f.to}"`);
+    if (f.from === f.to) throw new Error(`${at(f)}flow "${f.from}" targets itself`);
     if (f.toService && !devById.get(f.to) .services?.some((s) => s.id === f.toService))
-      throw new Error(`flow references unknown service "${f.to}.${f.toService}"`);
-    if (!f.toService && !f.proto) throw new Error(`flow ${f.from} -> ${f.to} has neither a service nor a protocol`);
+      throw new Error(`${at(f)}flow references unknown service "${f.to}.${f.toService}"`);
+    if (!f.toService && !f.proto) throw new Error(`${at(f)}flow ${f.from} -> ${f.to} has neither a service nor a protocol`);
   }
 }
 
@@ -2710,7 +2876,7 @@ function validateModel(model          )       {
  * NetModel object, and only uses this to hand back human-editable source. A
  * serializer edge case can therefore never corrupt the diagram.
  */
-                                                         
+
 
 const q = (s        )         => `"${String(s).replace(/"/g, '\\"')}"`;
 
@@ -2831,8 +2997,8 @@ function serializeNet(m          )         {
 
 // ---- render.ts ----
 /** NetScript renderer — positioned model + theme → SVG string. */
-                                                      
-                                         
+
+
 
 const SPEED_ORDER          = ["1G", "10G", "25G", "40G", "100G", "LAG"];
 
@@ -2858,14 +3024,18 @@ function renderModel(m          , themeName                 = "clean")         {
   const vpal = S.vlanPalette ?? ["#2563eb"];
   const vlanColor = (vid        ) => vpal[(vlanIdx.get(vid) ?? 0) % vpal.length];
 
+  const cableOf = (i        ) => `cable ${i}`;
+  const cables = allSegs.flatMap((ss, i) => ss.map((s) => ({ a: { x: s.x1, y: s.y1 }, b: { x: s.x2, y: s.y2 }, owner: cableOf(i) })));
+  const zoneNames = zones.map((z)           => ({ x0: z.x, y0: z.y - 19, x1: z.x + 12 + z.label.length * 8.8, y1: z.y - 3 }));
+
   // Ethernet tubes: explicit segments, or derived from VLANs-with-subnet in
   // logical/hybrid. Physical-only models still draw tubes if authored.
   const drawTubeLayer = hasTubes(m) && (logical || !!m.segments?.length);
   const tubeColor = (i        ) => vpal[i % vpal.length];
   const tubePack = drawTubeLayer
-    ? layoutTubes(m, tubeColor)
-    : { tubes: []                                           , bottom: 0, padL: 0, padR: 0 };
-  const shiftX = tubePack.padL ?? 0;
+    ? layoutTubes(m, tubeColor, zoneNames, cables)
+    : { tubes: []                                           , bottom: 0, padL: 0, padR: 0, boxes: [] };
+  let shiftX = tubePack.padL ?? 0;
   if (tubePack.tubes.length) {
     H = expandHeightForTubes(H, tubePack);
     const minX = Math.min(...tubePack.tubes.map((t) => t.x1));
@@ -2874,6 +3044,136 @@ function renderModel(m          , themeName                 = "clean")         {
     W = Math.max(W, maxX + 24) - Math.min(0, minX - 24);
     W += shiftX + (tubePack.padR ?? 0);
   }
+
+  // ---- labels ----
+  // Placed before anything is drawn, because they can widen the canvas. Least
+  // movable first: port names sit at a port, speeds can slide along their cable.
+  const space = labelSpace(
+    [
+      ...m.devices.map((d) => boxAt(d.x , d.y , d.w , d.h )), ...tubePack.boxes,
+      ...zoneNames,
+    ],
+    [...cables, ...tubePack.tubes.flatMap((t) => t.drops.flatMap((d) => dropLines(d, `drop ${d.device}`)))],
+  );
+  const chips           = [], pills           = [], overlay           = [];
+
+  // In logical/hybrid, bonded member links collapse to one line, drawn once.
+  const drawnBond = new Set        ();
+  const collapsed = m.links.map((l) => {
+    const bk = logical ? bondKey(m, l) : null;
+    if (!bk) return false;
+    const again = drawnBond.has(bk);
+    drawnBond.add(bk);
+    return again;
+  });
+
+  // Port names (PHYSICAL documentation; on whenever portCallouts): a small chip on
+  // the cable, just outside the device. Skipped in pure-logical (cabling is hidden).
+  // Visio rule: if this port already has a segment/tube callout (eth3 / .1 on
+  // the object→bus drop), do NOT also chip it on the L1 cable — one fact, one mark.
+  if (S.portCallouts && showCables) {
+    const segPorts = tubePack.tubes.length ? segmentAnnotatedPorts(m) : new Set        ();
+    const addressed = new Set      ();
+    m.links.forEach((l, i) => {
+      if (collapsed[i]) return;
+      const pts = routes[i];
+      for (const which of ["a", "b"]         ) {
+        const devId = which === "a" ? l.a : l.b;
+        const portId = which === "a" ? l.aPort : l.bPort;
+        const p = portOf(m, devId, portId);
+        if (!p || segPorts.has(`${devId}.${portId}`)) continue;
+        const [end, next] = which === "a" ? [pts[0], pts[1]] : [pts[pts.length - 1], pts[pts.length - 2]];
+        const dir = endDir(pts, which), run = Math.hypot(next.x - end.x, next.y - end.y);
+        const bond = logical ? bondForPort(m, devId, portId) : undefined;
+        const accent = bond ? S.speedColor.LAG : (S.chipStroke ?? S.sub);
+        // A port has one address however many cables name it, so state it once.
+        const sub = logical && !addressed.has(p) ? (p.addr ?? bond?.id) : undefined;
+        addressed.add(p);
+        const tw = Math.max(18, 6.2 * p.name.length + 8, sub ? 4.8 * sub.length + 4 : 0), th = sub ? 24 : 14;
+        const first = (dir.x ? tw / 2 : th / 2) + 5;
+        const options                      = [];
+        for (const side of [0, 1, -1, 2, -2]) for (let k = first; k === first || k < run; k += 6)
+          options.push({ box: boxAt(end.x + dir.x * k + dir.y * side * (tw / 2 + 4), end.y + dir.y * k + dir.x * side * (th / 2 + 4), tw, th) });
+        const { box } = space.place(options, cableOf(i));
+        const cx = (box.x0 + box.x1) / 2, cy = box.y0 + 7;
+        const w = 6.2 * p.name.length + 8;
+        chips.push(`<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - 6.5).toFixed(1)}" width="${w.toFixed(1)}" height="13" rx="3" fill="${S.bg}" stroke="${accent}" stroke-width="1"/>`);
+        chips.push(`<text x="${cx.toFixed(1)}" y="${(cy + 2.5).toFixed(1)}" font-size="8" text-anchor="middle" fill="${accent}" font-weight="700" font-family="${S.mono}">${esc(p.name)}</text>`);
+        if (sub) chips.push(`<text x="${cx.toFixed(1)}" y="${(cy + 14).toFixed(1)}" font-size="7.5" text-anchor="middle" fill="${S.sub}" font-family="${S.mono}" paint-order="stroke" stroke="${S.bg}" stroke-width="3" stroke-linejoin="round">${esc(sub)}</text>`);
+      }
+    });
+  }
+
+  // Bond bracket + logical interface name beside the owning device.
+  if (logical) for (const bnd of m.bonds ?? []) {
+    const dev = id.get(bnd.device);
+    if (!dev) continue;
+    const lbl = bnd.mode ? `${bnd.id} · ${bnd.mode}` : bnd.id, tw = 6.6 * lbl.length + 10;
+    const x = dev.x , y = dev.y , hw = dev.w  / 2, hh = dev.h  / 2;
+    const beside = [0, -16, 16].flatMap((dy) => [-1, 1].map((side) => ({ side, box: boxAt(x + side * (hw + 18 + tw / 2), y + dy + 0.5, tw, 15) })));
+    const around = [14, 30, 46, 62].flatMap((k) => [1, -1].flatMap((v) => [0, 30, -30, 60, -60].map((dx) => ({ side: 0, box: boxAt(x + dx, y + v * (hh + k), tw, 15) }))));
+    const { side, box } = space.place([...beside, ...around], `drop ${dev.id}`);
+    const col = S.speedColor.LAG, bx = x + side * (hw + 8);
+    if (side) overlay.push(`<path d="M ${bx.toFixed(1)},${(y - 12).toFixed(1)} q ${side * 5},0 ${side * 5},5 v 14 q 0,5 ${side * -5},5" fill="none" stroke="${col}" stroke-width="1.4"/>`);
+    overlay.push(`<rect x="${box.x0.toFixed(1)}" y="${box.y0.toFixed(1)}" width="${tw.toFixed(1)}" height="15" rx="7" fill="${S.bg}" stroke="${col}" stroke-width="1"/>`);
+    overlay.push(`<text x="${((box.x0 + box.x1) / 2).toFixed(1)}" y="${(box.y0 + 10.5).toFixed(1)}" font-size="9" text-anchor="middle" fill="${col}" font-weight="700" font-family="${S.mono}">${esc(lbl)}</text>`);
+  }
+
+  // Speed pills on trunks (hosts and uplinks rely on the legend colour), and LAG tags.
+  if (showCables) m.links.forEach((l, i) => {
+    const pts = routes[i];
+    const named = l.klass === "e2c" || l.klass === "wan" || (l.klass === "peer" && pts.length === 2);
+    if (collapsed[i] || !(named || l.bond)) return;
+    const label = l.bond && l.speed !== "LAG" ? `${l.speed} LAG` : l.speed;
+    const tw = 7.0 * label.length + 12;
+    // Start on the run that meets the lower device, whichever end that is.
+    const runs = pts.slice(1).map((q, k) => [pts[k], q]         );
+    if (pts[0].y > pts[pts.length - 1].y) runs.reverse();
+    runs.reverse();
+    // On the cable if there is room anywhere along it, otherwise right beside it.
+    const options = [0, 1, -1, 2, -2, 3, -3].flatMap((side) => runs.flatMap(([p, q]) => [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9].map((k) => {
+      const flat = p.y === q.y;
+      const x = p.x + (q.x - p.x) * k + (flat ? 0 : side * (tw / 2 + 4)), y = p.y + (q.y - p.y) * k + (flat ? side * 13 : 0);
+      return { x, y, box: boxAt(x, y, tw, 16) };
+    })));
+    const { x, y } = space.place(options, cableOf(i));
+    if (S.pill) pills.push(`<rect x="${(x - tw / 2).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="${tw.toFixed(1)}" height="16" rx="8" fill="${S.pillFill}" stroke="${S.pillStroke}" stroke-width="1"/>`);
+    // Without a pill behind it, the text needs a halo to stay readable on its cable.
+    const halo = S.pill ? "" : ` paint-order="stroke" stroke="${S.bg}" stroke-width="4" stroke-linejoin="round"`;
+    pills.push(`<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="10" text-anchor="middle" fill="${S.speedText || (S.speedColor[l.speed] ?? S.link)}" font-weight="600" font-family="${S.mono}"${halo}>${esc(label)}</text>`);
+  });
+
+  // When tubes are drawn, the bus *is* the subnet badge — skip floating
+  // VLAN pills so we don't double-label the same segment.
+  if (logical && !tubePack.tubes.length) for (const v of m.vlans ?? []) {
+    const pts = v.members.map((mem) => id.get(mem.device)).filter((d) => d !== undefined);
+    if (!pts.length) continue;
+    const mx = pts.reduce((s, d) => s + d.x , 0) / pts.length, my = pts.reduce((s, d) => s + d.y , 0) / pts.length;
+    const lbl = v.subnet ? `VLAN ${v.id} · ${v.subnet}` : `VLAN ${v.id} · ${v.name}`;
+    const tw = 6.4 * lbl.length + 16;
+    const options = Array.from({ length: 30 }, (_, k) => k * 10)
+      .flatMap((r) => [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r]].map(([dx, dy]) => ({ box: boxAt(mx + dx, my + dy, tw, 18) })))
+      .filter(({ box }) => box.y0 > 4 && box.y1 < H - 60);
+    const { box } = space.place(options, "");
+    const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2, col = vlanColor(v.id);
+    overlay.push(`<rect x="${(cx - tw / 2).toFixed(1)}" y="${(cy - 9).toFixed(1)}" width="${tw.toFixed(1)}" height="18" rx="9" fill="${S.bg}" stroke="${col}" stroke-width="1.3" fill-opacity="0.96"/>`);
+    overlay.push(`<circle cx="${(cx - tw / 2 + 11).toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="${col}"/>`);
+    overlay.push(`<text x="${(cx + 6).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="${S.text}" font-weight="600" font-family="${S.mono}">${esc(lbl)}</text>`);
+  }
+
+  // ---- canvas: room for the labels, and for the legend beside the title block ----
+  const legend = logical && m.vlans?.length
+    ? { head: "VLANS", x: 174, items: [...m.vlans].sort((a, b) => a.id - b.id).map((v) => ({ text: `${v.id} ${v.name}`, color: vlanColor(v.id) })) }
+    : { head: "LINK SPEED", x: 202, items: SPEED_ORDER.filter((s) => m.links.some((l) => l.speed === s)).map((s) => ({ text: s          , color: S.speedColor[s] })) };
+  const itemW = (text        ) => Math.max(legend.head === "VLANS" ? 0 : 92, 42 + 6.4 * text.length);
+  const legendEnd = legend.x + legend.items.reduce((s, it) => s + itemW(it.text), 0);
+  const layerTag = mode === "logical" ? "LOGICAL L2/L3" : mode === "hybrid" ? "HYBRID L1+L2/L3" : "PHYSICAL L1";
+  const titleLine = `${m.title.toUpperCase()} · ${layerTag}`;
+  const blockW = Math.max(236, 6.9 * titleLine.length + 16);
+  const labelMin = Math.min(...space.taken.map((b) => b.x0)), labelMax = Math.max(...space.taken.map((b) => b.x1));
+  const grow = Math.ceil(Math.max(0, 12 - labelMin - shiftX));
+  shiftX += grow;
+  W = Math.ceil(Math.max(W + grow, shiftX + labelMax + 12, shiftX + legendEnd + (S.titleBlock ? blockW + 32 : 16)));
 
   const out           = [`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${S.font}">`];
 
@@ -2895,15 +3195,10 @@ function renderModel(m          , themeName                 = "clean")         {
   // ---- links ----
   // In logical/hybrid we colour by VLAN and collapse bonded member pairs into a
   // single logical link; in physical we keep the v0.1 speed-coloured cabling.
-  const drawnBond = new Set        ();
   m.links.forEach((l, i) => {
+    if (collapsed[i]) return;
     const vlans = logical ? vlansOnLink(m, l) : [];
     const bk = logical ? bondKey(m, l) : null;
-
-    if (logical && bk) {
-      if (drawnBond.has(bk)) return;       // collapse: draw the bond once
-      drawnBond.add(bk);
-    }
 
     // colour: physical → speed; logical → first VLAN (else fall back to speed)
     const col = logical && vlans.length ? vlanColor(vlans[0].id) : (S.speedColor[l.speed] ?? S.link);
@@ -2926,55 +3221,7 @@ function renderModel(m          , themeName                 = "clean")         {
       out.push(`<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.3" fill="${col}"/>`);
   });
 
-  // ---- speed / tag pills (physical + hybrid keep trunk speeds) ----
-  const pill = (mx        , my        , label        , col        , fill = S.pillFill, stroke = S.pillStroke, txtCol = S.speedText || col) => {
-    const tw = 7.0 * label.length + 12;
-    if (S.pill || fill !== S.pillFill) out.push(`<rect x="${(mx - tw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${tw.toFixed(1)}" height="16" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`);
-    out.push(`<text x="${mx.toFixed(1)}" y="${(my + 2).toFixed(1)}" font-size="10" text-anchor="middle" fill="${txtCol}" font-weight="600" font-family="${S.mono}">${esc(label)}</text>`);
-  };
-  if (mode !== "logical") {
-    m.links.forEach((l, i) => {
-      const col = S.speedColor[l.speed] ?? S.link, pts = routes[i];
-      // Tags sit on the run that meets the lower device, whichever end that is.
-      const [p, q] = pts[0].y > pts[pts.length - 1].y ? [pts[1], pts[0]] : [pts[pts.length - 2], pts[pts.length - 1]];
-      if (l.klass === "e2c") pill(q.x, (p.y + q.y) / 2, l.speed, col);
-      else if (l.klass === "peer" && pts.length === 2) pill((p.x + q.x) / 2, p.y, l.speed, col);
-      else if (l.klass === "wan") pill(q.x, (p.y + q.y) / 2, "WAN", col);
-      if (l.bond) { pill(q.x, (p.y + q.y) / 2 + 14, "LAG", S.speedColor.LAG); }
-    });
-  }
-
-  // ---- port callouts (PHYSICAL documentation; on whenever portCallouts) ----
-  // A small chip with the port name sits just outside the device where the
-  // cable lands. Skipped in pure-logical (cabling is hidden there).
-  // Visio rule: if this port already has a segment/tube callout (eth3 / .1 on
-  // the object→bus drop), do NOT also chip it on the L1 cable — one fact, one mark.
-  if (S.portCallouts && mode !== "logical") {
-    const segPorts = tubePack.tubes.length ? segmentAnnotatedPorts(m) : new Set        ();
-    const calloutChip = (anchor    , dir    , name        , accent        , sub         ) => {
-      const cx = anchor.x - dir.x * 14, cy = anchor.y - dir.y * 14;
-      const tw = Math.max(18, 6.2 * name.length + 8);
-      out.push(`<rect x="${(cx - tw / 2).toFixed(1)}" y="${(cy - 7).toFixed(1)}" width="${tw.toFixed(1)}" height="13" rx="3" fill="${S.bg}" stroke="${accent}" stroke-width="1"/>`);
-      out.push(`<text x="${cx.toFixed(1)}" y="${(cy + 2.5).toFixed(1)}" font-size="8" text-anchor="middle" fill="${accent}" font-weight="700" font-family="${S.mono}">${esc(name)}</text>`);
-      if (sub) out.push(`<text x="${cx.toFixed(1)}" y="${(cy + 13).toFixed(1)}" font-size="7.5" text-anchor="middle" fill="${S.sub}" font-family="${S.mono}">${esc(sub)}</text>`);
-    };
-    m.links.forEach((l, i) => {
-      const pts = routes[i];
-      for (const which of ["a", "b"]         ) {
-        const devId = which === "a" ? l.a : l.b;
-        const portId = which === "a" ? l.aPort : l.bPort;
-        const p = portOf(m, devId, portId);
-        if (!p) continue;
-        if (portId && segPorts.has(`${devId}.${portId}`)) continue;
-        const anchor = which === "a" ? pts[0] : pts[pts.length - 1];
-        const dir = endDir(pts, which);
-        const bond = logical ? bondForPort(m, devId, portId) : undefined;
-        const accent = bond ? (S.speedColor.LAG) : (S.chipStroke ?? S.sub);
-        const sub = logical ? (p.addr ?? (bond ? bond.id : undefined)) : undefined;
-        calloutChip(anchor, dir, p.name, accent, sub);
-      }
-    });
-  }
+  out.push(...pills, ...chips);
 
   // ---- Ethernet tubes (under cards so drops tuck under device bottoms) ----
   if (tubePack.tubes.length) out.push(...drawTubesSvg(tubePack.tubes, S));
@@ -3010,80 +3257,28 @@ function renderModel(m          , themeName                 = "clean")         {
     out.push(`</g>`);
   }
 
-  // ---- logical overlay: bond brackets (+ optional VLAN badges when no tubes) ----
-  if (logical) {
-    // Bond bracket + logical interface name at the owning device.
-    for (const bnd of m.bonds ?? []) {
-      const dev = id.get(bnd.device);
-      if (!dev) continue;
-      const bx = dev.x  - dev.w  / 2 - 8, by = dev.y ;
-      out.push(`<path d="M ${bx.toFixed(1)},${(by - 12).toFixed(1)} q -5,0 -5,5 v 14 q 0,5 5,5" fill="none" stroke="${S.speedColor.LAG}" stroke-width="1.4"/>`);
-      const lbl = bnd.mode ? `${bnd.id} · ${bnd.mode}` : bnd.id;
-      const tw = 6.6 * lbl.length + 10;
-      out.push(`<rect x="${(bx - 10 - tw).toFixed(1)}" y="${(by - 7).toFixed(1)}" width="${tw.toFixed(1)}" height="15" rx="7" fill="${S.bg}" stroke="${S.speedColor.LAG}" stroke-width="1"/>`);
-      out.push(`<text x="${(bx - 10 - tw / 2).toFixed(1)}" y="${(by + 3.5).toFixed(1)}" font-size="9" text-anchor="middle" fill="${S.speedColor.LAG}" font-weight="700" font-family="${S.mono}">${esc(lbl)}</text>`);
-    }
-
-    // When tubes are drawn, the bus *is* the subnet badge — skip floating
-    // VLAN pills so we don't double-label the same segment.
-    if (!tubePack.tubes.length) {
-      for (const v of m.vlans ?? []) {
-        const col = vlanColor(v.id);
-        const pts       = [];
-        for (const mem of v.members) {
-          const dev = id.get(mem.device);
-          if (dev) pts.push({ x: dev.x , y: dev.y  });
-        }
-        if (!pts.length) continue;
-        const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-        const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
-        const lbl = v.subnet ? `VLAN ${v.id} · ${v.subnet}` : `VLAN ${v.id} · ${v.name}`;
-        const tw = 6.4 * lbl.length + 16;
-        out.push(`<rect x="${(cx - tw / 2).toFixed(1)}" y="${(cy - 9).toFixed(1)}" width="${tw.toFixed(1)}" height="18" rx="9" fill="${S.bg}" stroke="${col}" stroke-width="1.3" fill-opacity="0.96"/>`);
-        out.push(`<circle cx="${(cx - tw / 2 + 11).toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="${col}"/>`);
-        out.push(`<text x="${(cx + 6).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="${S.text}" font-weight="600" font-family="${S.mono}">${esc(lbl)}</text>`);
-      }
-    }
-  }
+  out.push(...overlay);
 
   // ---- legend ----
-  if (logical && (m.vlans?.length ?? 0)) {
-    // VLAN legend
-    let lx = 110; const ly = H - 35;
-    out.push(`<text x="${lx}" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}">VLANS</text>`);
-    let x = lx + 64;
-    for (const v of [...(m.vlans ?? [])].sort((a, b) => a.id - b.id)) {
-      const c = vlanColor(v.id);
-      const t = `${v.id} ${v.name}`;
-      out.push(`<line x1="${x}" y1="${ly - 3}" x2="${x + 22}" y2="${ly - 3}" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`);
-      out.push(`<text x="${x + 28}" y="${ly}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(t)}</text>`);
-      x += 34 + 6.4 * t.length;
-    }
-  } else {
-    // physical speed legend
-    const present = SPEED_ORDER.filter((s) => m.links.some((l) => l.speed === s) || (s === "LAG" && m.links.some((l) => l.bond)));
-    let lx = 110; const ly = H - 35;
-    out.push(`<text x="${lx}" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}">LINK SPEED</text>`);
-    let x = lx + 92;
-    for (const sp of present) {
-      const c = S.speedColor[sp];
-      out.push(`<line x1="${x}" y1="${ly - 3}" x2="${x + 24}" y2="${ly - 3}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`);
-      out.push(`<text x="${x + 30}" y="${ly}" font-size="10.5" fill="${S.sub}" font-family="${S.mono}">${sp}</text>`);
-      x += 92;
-    }
+  const ly = H - 35;
+  let lx = legend.x;
+  if (legend.items.length) out.push(`<text x="110" y="${ly}" font-size="11" fill="${S.sub}" font-weight="700" font-family="${S.mono}">${legend.head}</text>`);
+  for (const { text, color } of legend.items) {
+    out.push(`<line x1="${lx.toFixed(1)}" y1="${ly - 3}" x2="${(lx + 22).toFixed(1)}" y2="${ly - 3}" stroke="${color}" stroke-width="3.3" stroke-linecap="round"/>`);
+    out.push(`<text x="${(lx + 28).toFixed(1)}" y="${ly}" font-size="10" fill="${S.sub}" font-family="${S.mono}">${esc(text)}</text>`);
+    lx += itemW(text);
   }
 
   if (S.titleBlock) {
     const nodes = m.devices.length, links = m.links.length;
     const tubesN = tubePack.tubes.length;
-    const layerTag = mode === "logical" ? "LOGICAL L2/L3" : mode === "hybrid" ? "HYBRID L1+L2/L3" : "PHYSICAL L1";
     const tubeTag = tubesN ? ` · ${tubesN} TUBE${tubesN === 1 ? "" : "S"}` : "";
     // Title block is in content space (inside the shift group when present).
-    const tbX = W - shiftX - 252;
-    out.push(`<rect x="${tbX}" y="${H - 70}" width="236" height="54" fill="none" stroke="${S.cardStroke}" stroke-width="1.1"/>`);
+    const tbX = W - shiftX - blockW - 16;
+    out.push(`<rect x="${tbX}" y="${H - 70}" width="${blockW.toFixed(1)}" height="54" fill="none" stroke="${S.cardStroke}" stroke-width="1.1"/>`);
     out.push(`<line x1="${tbX}" y1="${H - 50}" x2="${W - shiftX - 16}" y2="${H - 50}" stroke="${S.cardStroke}" stroke-width="1.1"/>`);
-    out.push(`<text x="${tbX + 8}" y="${H - 55}" font-size="9.5" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">${esc(m.title.toUpperCase())} · ${layerTag}</text>`);
-    out.push(`<text x="${tbX + 8}" y="${H - 34}" font-size="9" fill="${S.sub}" font-family="${S.mono}">${nodes} NODES · ${links} LINKS${tubeTag} · REV A · NTS</text>`);
+    out.push(`<text x="${tbX + 8}" y="${H - 55}" font-size="9.5" fill="${S.sub}" font-family="${S.mono}" letter-spacing="1">${esc(titleLine)}</text>`);
+    out.push(`<text x="${tbX + 8}" y="${H - 34}" font-size="9" fill="${S.sub}" font-family="${S.mono}">${nodes} NODE${nodes === 1 ? "" : "S"} · ${links} LINK${links === 1 ? "" : "S"}${tubeTag} · REV A · NTS</text>`);
   }
 
   if (shiftX) out.push("</g>");
@@ -3117,11 +3312,11 @@ const TABLE                                                                     
   traffic: { flat: renderModelTraffic, iso: renderTrafficIso },
 };
 
-                                
-                         
-              
-                          
- 
+
+
+
+
+
 
 /** Render a model through the chosen view × projection. Throws on bad input. */
 function renderView(m          , opts                = {})         {

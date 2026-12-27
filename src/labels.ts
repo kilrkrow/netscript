@@ -16,35 +16,33 @@ export const boxAt = (cx: number, cy: number, w: number, h: number): LabelBox =>
 
 const LABEL_CLEAR = 1;
 
-export class LabelSpace {
-  readonly taken: LabelBox[];
-  readonly lines: LabelLine[];
-  constructor(taken: LabelBox[], lines: LabelLine[]) { this.taken = [...taken]; this.lines = lines; }
+/** Tracks the space already used. `avoid` is what labels must keep off; `lines` they may cross. */
+export function labelSpace(avoid: LabelBox[], lines: LabelLine[]) {
+  const taken = [...avoid];
 
   /** Area of `b` hidden by, or hiding, something already placed. */
-  private covered(b: LabelBox): number {
-    return this.taken.reduce((sum, t) => sum
-      + Math.max(0, Math.min(b.x1, t.x1) - Math.max(b.x0, t.x0) + LABEL_CLEAR)
-      * Math.max(0, Math.min(b.y1, t.y1) - Math.max(b.y0, t.y0) + LABEL_CLEAR), 0);
-  }
+  const covered = (b: LabelBox): number => taken.reduce((sum, t) => sum
+    + Math.max(0, Math.min(b.x1, t.x1) - Math.max(b.x0, t.x0) + LABEL_CLEAR)
+    * Math.max(0, Math.min(b.y1, t.y1) - Math.max(b.y0, t.y0) + LABEL_CLEAR), 0);
 
-  private crossed(b: LabelBox, owner: string): number {
-    return this.lines.filter(({ a, b: z, owner: o }) => o !== owner
+  const crossed = (b: LabelBox, owner: string): number =>
+    lines.filter(({ a, b: z, owner: o }) => o !== owner
       && Math.max(a.x, z.x) > b.x0 && Math.min(a.x, z.x) < b.x1
       && Math.max(a.y, z.y) > b.y0 && Math.min(a.y, z.y) < b.y1).length;
-  }
 
   /** Pick a candidate and reserve its box. `owner` names the line the label belongs to. */
-  place<T extends { box: LabelBox }>(candidates: T[], owner = ""): T {
+  function place<T extends { box: LabelBox }>(candidates: T[], owner = ""): T {
     let best = candidates[0], bestArea = Infinity, bestLines = Infinity;
     for (const c of candidates) {
-      const area = this.covered(c.box);
+      const area = covered(c.box);
       if (area > bestArea) continue;
-      const lines = this.crossed(c.box, owner);
-      if (area < bestArea || lines < bestLines) { best = c; bestArea = area; bestLines = lines; }
-      if (!area && !lines) break;
+      const over = crossed(c.box, owner);
+      if (area < bestArea || over < bestLines) { best = c; bestArea = area; bestLines = over; }
+      if (!area && !over) break;
     }
-    this.taken.push(best.box);
+    taken.push(best.box);
     return best;
   }
+
+  return { taken, place };
 }

@@ -6,7 +6,7 @@ import { resolveTheme } from "./themes.ts";
 import { GLYPH, KIND_COLOR } from "./glyphs.ts";
 import { layoutModel } from "./layout.ts";
 import { buildRoutes, segments, offsetPts, pathD } from "./router.ts";
-import { LabelSpace, boxAt, type LabelBox } from "./labels.ts";
+import { labelSpace, boxAt, type LabelBox } from "./labels.ts";
 import {
   vlanColorIndex, vlansOnLink, bondKey, portOf, bondForPort,
 } from "./logical.ts";
@@ -61,7 +61,7 @@ export function renderModel(m: NetModel, themeName: string | Theme = "clean"): s
   // ---- labels ----
   // Placed before anything is drawn, because they can widen the canvas. Least
   // movable first: port names sit at a port, speeds can slide along their cable.
-  const space = new LabelSpace(
+  const space = labelSpace(
     [
       ...m.devices.map((d) => boxAt(d.x!, d.y!, d.w!, d.h!)), ...tubePack.boxes,
       ...zoneNames,

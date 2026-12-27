@@ -18,7 +18,7 @@ import { escapeXml as esc } from "./model.ts";
 import type { Theme } from "./themes.ts";
 import { resolveSegments, portOf } from "./logical.ts";
 import { usesBusBands } from "./layout.ts";
-import { LabelSpace, type LabelBox, type LabelLine } from "./labels.ts";
+import { labelSpace, type LabelBox, type LabelLine } from "./labels.ts";
 
 const TUBE_H = 20;
 const BAND_GAP = 52;
@@ -235,7 +235,7 @@ export function layoutTubes(m: NetModel, colorAt: (i: number) => string, avoid: 
     .map((d) => ({ x0: d.x! - d.w! / 2, x1: d.x! + d.w! / 2, y0: d.y! - d.h! / 2, y1: d.y! + d.h! / 2 }));
   const half = TUBE_H / 2;
   const boxes: LabelBox[] = tubes.map((t) => ({ x0: t.x1 - half, x1: t.x2 + half, y0: t.y - half, y1: t.y + half + (t.subnet ? 18 : 0) }));
-  const space = new LabelSpace([...cards, ...boxes, ...avoid], [...cables, ...tubes.flatMap((t) => t.drops.flatMap((d) =>
+  const space = labelSpace([...cards, ...boxes, ...avoid], [...cables, ...tubes.flatMap((t) => t.drops.flatMap((d) =>
     dropLines(d, `${t.id} ${d.device} ${d.port ?? ""}`)))]);
   for (const t of tubes) t.drops.forEach((d, i) => {
     const lines = calloutLines(d);

@@ -191,7 +191,7 @@ hybrid is a *third*, separate selector carried by the theme's `mode`.
 - **Line-jumps** are added only where a horizontal segment is crossed by a
   *foreign* vertical. Keep this sparse — jump-noise was the failure mode of the
   original prototype.
-- **Every label goes through `LabelSpace` (`src/labels.ts`).** Speeds, port names,
+- **Every label goes through `labelSpace` (`src/labels.ts`).** Speeds, port names,
   bond names, VLAN pills and address callouts offer candidate positions and take
   the first clear one. Don't draw a label at a fixed spot: it will be hidden in
   somebody's diagram. `test/labels.test.ts` checks this on random models.

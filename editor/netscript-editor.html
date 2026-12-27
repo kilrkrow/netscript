@@ -617,37 +617,36 @@ const boxAt = (cx        , cy        , w        , h        )           =>
   ({ x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 });
 
 const LABEL_CLEAR = 1;
-class LabelSpace {
-           taken            ;
-           lines             ;
-  constructor(taken            , lines             ) { this.taken = [...taken]; this.lines = lines; }
+
+/** Tracks the space already used. `avoid` is what labels must keep off; `lines` they may cross. */
+function labelSpace(avoid            , lines             ) {
+  const taken = [...avoid];
 
   /** Area of `b` hidden by, or hiding, something already placed. */
-          covered(b          )         {
-    return this.taken.reduce((sum, t) => sum
-      + Math.max(0, Math.min(b.x1, t.x1) - Math.max(b.x0, t.x0) + LABEL_CLEAR)
-      * Math.max(0, Math.min(b.y1, t.y1) - Math.max(b.y0, t.y0) + LABEL_CLEAR), 0);
-  }
+  const covered = (b          )         => taken.reduce((sum, t) => sum
+    + Math.max(0, Math.min(b.x1, t.x1) - Math.max(b.x0, t.x0) + LABEL_CLEAR)
+    * Math.max(0, Math.min(b.y1, t.y1) - Math.max(b.y0, t.y0) + LABEL_CLEAR), 0);
 
-          crossed(b          , owner        )         {
-    return this.lines.filter(({ a, b: z, owner: o }) => o !== owner
+  const crossed = (b          , owner        )         =>
+    lines.filter(({ a, b: z, owner: o }) => o !== owner
       && Math.max(a.x, z.x) > b.x0 && Math.min(a.x, z.x) < b.x1
       && Math.max(a.y, z.y) > b.y0 && Math.min(a.y, z.y) < b.y1).length;
-  }
 
   /** Pick a candidate and reserve its box. `owner` names the line the label belongs to. */
-  place                             (candidates     , owner = "")    {
+  function place                             (candidates     , owner = "")    {
     let best = candidates[0], bestArea = Infinity, bestLines = Infinity;
     for (const c of candidates) {
-      const area = this.covered(c.box);
+      const area = covered(c.box);
       if (area > bestArea) continue;
-      const lines = this.crossed(c.box, owner);
-      if (area < bestArea || lines < bestLines) { best = c; bestArea = area; bestLines = lines; }
-      if (!area && !lines) break;
+      const over = crossed(c.box, owner);
+      if (area < bestArea || over < bestLines) { best = c; bestArea = area; bestLines = over; }
+      if (!area && !over) break;
     }
-    this.taken.push(best.box);
+    taken.push(best.box);
     return best;
   }
+
+  return { taken, place };
 }
 
 
@@ -1413,7 +1412,7 @@ function layoutTubes(m          , colorAt                       , avoid         
     .map((d) => ({ x0: d.x  - d.w  / 2, x1: d.x  + d.w  / 2, y0: d.y  - d.h  / 2, y1: d.y  + d.h  / 2 }));
   const half = TUBE_H / 2;
   const boxes             = tubes.map((t) => ({ x0: t.x1 - half, x1: t.x2 + half, y0: t.y - half, y1: t.y + half + (t.subnet ? 18 : 0) }));
-  const space = new LabelSpace([...cards, ...boxes, ...avoid], [...cables, ...tubes.flatMap((t) => t.drops.flatMap((d) =>
+  const space = labelSpace([...cards, ...boxes, ...avoid], [...cables, ...tubes.flatMap((t) => t.drops.flatMap((d) =>
     dropLines(d, `${t.id} ${d.device} ${d.port ?? ""}`)))]);
   for (const t of tubes) t.drops.forEach((d, i) => {
     const lines = calloutLines(d);
@@ -3123,7 +3122,7 @@ function renderModel(m          , themeName                 = "clean")         {
   // ---- labels ----
   // Placed before anything is drawn, because they can widen the canvas. Least
   // movable first: port names sit at a port, speeds can slide along their cable.
-  const space = new LabelSpace(
+  const space = labelSpace(
     [
       ...m.devices.map((d) => boxAt(d.x , d.y , d.w , d.h )), ...tubePack.boxes,
       ...zoneNames,

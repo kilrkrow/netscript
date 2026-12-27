@@ -354,7 +354,8 @@ const SERVICE_LIGHT = [
 const SERVICE_DARK = [
   "#7fd1ff", "#86efac", "#ff9ed6", "#ffd27f", "#67e8f9", "#c4b5fd", "#fca5a5", "#5eead4",
   "#bef264", "#e9d5ff", "#fdba74", "#93c5fd", "#fda4af", "#4ade80", "#fcd34d", "#a5b4fc",
-];const clean        = {
+];
+const clean        = {
   name: "clean", font: SANS, mono: MONO, bg: "#ffffff", grid: null,
   mode: "physical", portCallouts: true,
   cardFill: "#ffffff", cardStroke: "#d7dbe2", cardStrokeW: 1.2, radius: 8, shadow: true,
@@ -364,7 +365,8 @@ const SERVICE_DARK = [
   vlanPalette: VLAN_LIGHT, servicePalette: SERVICE_LIGHT,
   pill: true, pillFill: "#ffffff", pillStroke: "#e5e7eb", speedText: "#475569",
   zoneFill: "#f8fafc", zoneStroke: "#e2e8f0", zoneText: "#64748b", titleBlock: false,
-};const blueprint        = {
+};
+const blueprint        = {
   name: "blueprint", font: MONO, mono: MONO, bg: "#0c356a", grid: "#1c4a8a",
   mode: "physical", portCallouts: true,
   cardFill: "none", cardStroke: "#bcd6ff", cardStrokeW: 1.2, radius: 4, shadow: false,
@@ -377,11 +379,17 @@ const SERVICE_DARK = [
 };
 
 // Logical / hybrid variants — same palettes, different MODE. The default
-// physical output is untouched; these are opt-in views over the same model.const cleanLogical        = { ...clean, name: "clean-logical", mode: "logical" };const cleanHybrid        = { ...clean, name: "clean-hybrid", mode: "hybrid" };const blueprintLogical        = { ...blueprint, name: "blueprint-logical", mode: "logical" };const blueprintHybrid        = { ...blueprint, name: "blueprint-hybrid", mode: "hybrid" };const THEMES                        = {
+// physical output is untouched; these are opt-in views over the same model.
+const cleanLogical        = { ...clean, name: "clean-logical", mode: "logical" };
+const cleanHybrid        = { ...clean, name: "clean-hybrid", mode: "hybrid" };
+const blueprintLogical        = { ...blueprint, name: "blueprint-logical", mode: "logical" };
+const blueprintHybrid        = { ...blueprint, name: "blueprint-hybrid", mode: "hybrid" };
+const THEMES                        = {
   clean, blueprint,
   "clean-logical": cleanLogical, "clean-hybrid": cleanHybrid,
   "blueprint-logical": blueprintLogical, "blueprint-hybrid": blueprintHybrid,
-};const resolveTheme = (name        )        => THEMES[name] ?? clean;
+};
+const resolveTheme = (name        )        => THEMES[name] ?? clean;
 
 
 // ---- glyphs.ts ----
@@ -480,9 +488,11 @@ const CLOUD = "M54,40 H14 C6.3,40 0,33.7 0,26 0,18.8 5.4,12.9 12.4,12.1 14.7,5.1
 const cloud          = (cx, cy, s, st, fill, sw) => {
   const scale = (s * 1.6) / 64, tx = cx - 32 * scale, ty = cy - 20 * scale;
   return `<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${scale.toFixed(3)})"><path d="${CLOUD}" fill="${fill}" stroke="${st}" stroke-width="${(sw/scale).toFixed(2)}"/></g>`;
-};const GLYPH                        = {
+};
+const GLYPH                        = {
   cloud, router, firewall, switch: sw_switch, server, storage, ap, desktop, camera,
-};const KIND_COLOR                       = {
+};
+const KIND_COLOR                       = {
   cloud: "#64748b", router: "#2563eb", firewall: "#b91c1c", switch: "#0d9488",
   server: "#4f46e5", storage: "#7c3aed", ap: "#ea580c", desktop: "#475569",
   camera: "#0891b2",
@@ -502,12 +512,14 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
  */
                                                                                            
 
-/** Stable VLAN-id → palette-index map (sorted by id, so colours are deterministic). */function vlanColorIndex(m          )                      {
+/** Stable VLAN-id → palette-index map (sorted by id, so colours are deterministic). */
+function vlanColorIndex(m          )                      {
   const ids = [...new Set((m.vlans ?? []).map((v) => v.id))].sort((a, b) => a - b);
   return new Map(ids.map((id, i) => [id, i]));
 }
 
-/** device id → its Bond list (a device may own several). */function bondsByDevice(m          )                      {
+/** device id → its Bond list (a device may own several). */
+function bondsByDevice(m          )                      {
   const out = new Map                ();
   for (const b of m.bonds ?? []) {
     const arr = out.get(b.device) ?? [];
@@ -517,7 +529,8 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
   return out;
 }
 
-/** Find the bond (if any) that a given `{device, port}` is a member of. */function bondForPort(m          , device        , port         )                   {
+/** Find the bond (if any) that a given `{device, port}` is a member of. */
+function bondForPort(m          , device        , port         )                   {
   if (!port) return undefined;
   return (m.bonds ?? []).find((b) => b.device === device && b.memberPorts.includes(port));
 }
@@ -526,7 +539,8 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
  * For a link, the set of VLAN ids it carries. A link carries a VLAN when EITHER
  * endpoint's attached port is a member of that VLAN. Used to colour the link
  * and badge it in the logical view.
- */function vlansOnLink(m          , l      )         {
+ */
+function vlansOnLink(m          , l      )         {
   const hits         = [];
   for (const v of m.vlans ?? []) {
     const onEnd = (dev        , port         ) =>
@@ -537,7 +551,8 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
   return hits;
 }
 
-/** Resolve a port object on a device by id (for callouts / addresses). */function portOf(m          , device        , port         )                   {
+/** Resolve a port object on a device by id (for callouts / addresses). */
+function portOf(m          , device        , port         )                   {
   if (!port) return undefined;
   return m.devices.find((d) => d.id === device)?.ports?.find((p) => p.id === port);
 }
@@ -547,7 +562,8 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
  * the logical view (the physical view still draws the offset pair). We treat a
  * link as bond-collapsible when it is `bond: true` OR both endpoints' ports are
  * bond members. Returns a key so callers can de-dupe parallel members.
- */function bondKey(m          , l      )                {
+ */
+function bondKey(m          , l      )                {
   if (l.bond) return `${l.a}~${l.b}~bond`;
   const ba = bondForPort(m, l.a, l.aPort);
   const bb = bondForPort(m, l.b, l.bPort);
@@ -555,7 +571,8 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
   return null;
 }
 
-/** True when the model carries any logical content worth overlaying. */const hasLogical = (m          )          =>
+/** True when the model carries any logical content worth overlaying. */
+const hasLogical = (m          )          =>
   !!(m.vlans?.length || m.bonds?.length || m.segments?.length ||
      m.devices.some((d) => d.ports?.some((p) => p.addr)));
 
@@ -565,7 +582,8 @@ const cloud          = (cx, cy, s, st, fill, sw) => {
  * Prefer explicitly authored `m.segments`. When none are given, derive one
  * tube per VLAN that has a subnet — so existing logical models get buses for
  * free. Port.addr fills in when the member itself has no addr.
- */function resolveSegments(m          )            {
+ */
+function resolveSegments(m          )            {
   if (m.segments?.length) return m.segments;
   const out            = [];
   for (const v of m.vlans ?? []) {
@@ -1158,7 +1176,8 @@ const FLAG_HALF = 11;
                
  
 
-/** Class C on tube → callout last octet only. */function hostOctet(addr         )                     {
+/** Class C on tube → callout last octet only. */
+function hostOctet(addr         )                     {
   if (!addr) return undefined;
   const s = addr.trim();
   if (!s) return undefined;
@@ -1176,7 +1195,8 @@ function shouldDrop(m          , deviceId        , segmentHasHost         )     
   if (d.tier === "edge" || d.kind === "firewall" || d.kind === "router") return true;
   if (!segmentHasHost) return true;
   return false;
-}function layoutTubes(m          , colorAt                       )              {
+}
+function layoutTubes(m          , colorAt                       )              {
   const segs = resolveSegments(m);
   const byId = new Map(m.devices.map((d) => [d.id, d]));
   const tubes               = [];
@@ -1312,7 +1332,9 @@ function shouldDrop(m          , deviceId        , segmentHasHost         )     
     ? Math.max(...tubes.map((t) => t.y + TUBE_H / 2 + 40), ...m.devices.map((d) => (d.y ?? 0) + (d.h ?? 0) / 2 + 40))
     : 0;
   return { tubes, bottom, padL, padR };
-}const hasTubes = (m          )          => resolveSegments(m).length > 0;function segmentAnnotatedPorts(m          )              {
+}
+const hasTubes = (m          )          => resolveSegments(m).length > 0;
+function segmentAnnotatedPorts(m          )              {
   const out = new Set        ();
   for (const s of resolveSegments(m)) {
     for (const mem of s.members) {
@@ -1351,7 +1373,8 @@ function drawTubeBody(t            , col        , S       )           {
     );
   }
   return out;
-}function drawTubesSvg(tubes              , S       )           {
+}
+function drawTubesSvg(tubes              , S       )           {
   const out           = [];
   for (const t of tubes) {
     const col = t.color;
@@ -1401,7 +1424,8 @@ function drawTubeBody(t            , col        , S       )           {
     }
   }
   return out;
-}function expandHeightForTubes(baseH        , tubes             )         {
+}
+function expandHeightForTubes(baseH        , tubes             )         {
   if (!tubes.tubes.length) return baseH;
   return Math.max(baseH, tubes.bottom + 56);
 }
@@ -1575,7 +1599,8 @@ const textW = (s        , px        ) => px * 0.58 * s.length;
  * unique for twice the palette, and the legend shows the pattern too.
  */
 const DASHES = ["", "7 4", "2 3", "10 3 2 3"];
-const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % DASHES.length];function layoutTraffic(m          , S       )                {
+const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % DASHES.length];
+function layoutTraffic(m          , S       )                {
   const flows = m.flows ?? [];
   const pal = S.servicePalette ?? S.vlanPalette ?? ["#2563eb"];
   const resolved = new Map                    (flows.map((f) => [f, resolveFlow(m, f)]));
@@ -1864,7 +1889,8 @@ const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % D
   return { W, H, flows, resolved, routes, sockets, rows, color: svcColor, dash: svcDash, legend };
 }
 
-/** The longest segment of a polyline — kept for callers that want pure max length. */function longestSegment(pts      )           {
+/** The longest segment of a polyline — kept for callers that want pure max length. */
+function longestSegment(pts      )           {
   let best = 0, bestLen = -1;
   for (let i = 0; i < pts.length - 1; i++) {
     const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
@@ -1880,7 +1906,8 @@ const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % D
  * path's centre of mass. Prefer the segment that contains ~55% of the path
  * length (slightly toward the listener), and only fall back to a longer nearby
  * run if that segment is too short to hold text.
- */function labelSegment(pts      , minLen = 28)           {
+ */
+function labelSegment(pts      , minLen = 28)           {
   if (pts.length < 2) return [pts[0] ?? { x: 0, y: 0 }, pts[0] ?? { x: 0, y: 0 }];
                                                                     
   const segs        = [];
@@ -1922,7 +1949,8 @@ const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % D
  * The background-coloured stroke under the fill (`paint-order`) punches a halo
  * so the label stays readable where it crosses other flows. Keep `off` small
  * (~4): a large standoff makes the caption look free-floating.
- */function labelAlong(p    , q    , text        , col        , S       , size = 8.5, off = 4)         {
+ */
+function labelAlong(p    , q    , text        , col        , S       , size = 8.5, off = 4)         {
   let ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
   if (ang > 90) ang -= 180;
   else if (ang < -90) ang += 180;
@@ -1935,7 +1963,8 @@ const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % D
 /**
  * Point at least `back` along the polyline behind the tip — used so arrowheads
  * orient on the final orthogonal stub even when the previous vertex is a bend.
- */function approachRef(pts      , back = ARROW + PATH_CORNER_R)     {
+ */
+function approachRef(pts      , back = ARROW + PATH_CORNER_R)     {
   if (pts.length < 2) return pts[0] ?? { x: 0, y: 0 };
   let remain = back;
   for (let i = pts.length - 1; i > 0; i--) {
@@ -1951,7 +1980,8 @@ const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % D
   return pts[0] ;
 }
 
-/** Triangle at `tip`, oriented along the direction of travel from `from`. */function arrowHead(tip    , from    , col        , size = ARROW)         {
+/** Triangle at `tip`, oriented along the direction of travel from `from`. */
+function arrowHead(tip    , from    , col        , size = ARROW)         {
   const dx = tip.x - from.x, dy = tip.y - from.y, len = Math.hypot(dx, dy) || 1;
   const ux = dx / len, uy = dy / len, px = -uy, py = ux;
   const bx = tip.x - ux * size, by = tip.y - uy * size, hw = size * 0.58;
@@ -1962,7 +1992,8 @@ const dashFor = (i        , palLen        ) => DASHES[Math.floor(i / palLen) % D
 /** A vertical run of some other flow — what a horizontal run has to hop over. */
                                                             
 
-/** Vertical runs of each route, indexed alongside `routes`. */function verticalRuns(routes        )           {
+/** Vertical runs of each route, indexed alongside `routes`. */
+function verticalRuns(routes        )           {
   return routes.map((pts) => {
     const out         = [];
     for (let i = 0; i < pts.length - 1; i++) {
@@ -2023,7 +2054,8 @@ function path(pts      , r = PATH_CORNER_R, foreignV         = [])         {
   }
   lineTo(pts[pts.length - 1]);
   return d;
-}function renderModelTraffic(m          , themeName                 = "clean")         {
+}
+function renderModelTraffic(m          , themeName                 = "clean")         {
   const S = typeof themeName === "string" ? resolveTheme(themeName) : themeName;
   const T = layoutTraffic(m, S);
   const { W, H, flows, routes, sockets, rows, color: svcColor, legend } = T;
@@ -2262,7 +2294,8 @@ function header(S       , title        , tag        )           {
   ];
 }
 
-// ─── physical topology, isometric ────────────────────────────────────────────function renderModelIso(m          , themeName                 = "clean")         {
+// ─── physical topology, isometric ────────────────────────────────────────────
+function renderModelIso(m          , themeName                 = "clean")         {
   const S = typeof themeName === "string" ? resolveTheme(themeName) : themeName;
   const { zones } = layoutModel(m);
   const routes = buildRoutes(m);
@@ -2316,7 +2349,8 @@ function header(S       , title        , tag        )           {
   return out.join("\n");
 }
 
-// ─── traffic (L4 flows), isometric ───────────────────────────────────────────function renderTrafficIso(m          , themeName                 = "clean")         {
+// ─── traffic (L4 flows), isometric ───────────────────────────────────────────
+function renderTrafficIso(m          , themeName                 = "clean")         {
   const S = typeof themeName === "string" ? resolveTheme(themeName) : themeName;
   const T = layoutTraffic(m, S);
 
@@ -2457,7 +2491,8 @@ function header(S       , title        , tag        )           {
 
 const KINDS = new Set        (["cloud", "router", "firewall", "switch", "server", "storage", "ap", "desktop", "camera"]);
 const TIERS = new Set        (["wan", "edge", "core", "tor", "host"]);
-const SPEEDS = new Set        (["WAN", "1G", "10G", "25G", "40G", "100G", "LAG"]);function inferTier(kind      , inRack         )       {
+const SPEEDS = new Set        (["WAN", "1G", "10G", "25G", "40G", "100G", "LAG"]);
+function inferTier(kind      , inRack         )       {
   if (kind === "cloud") return "wan";
   if (kind === "firewall" || kind === "router") return "edge";
   if (kind === "switch") return inRack ? "tor" : "core";
@@ -2479,7 +2514,8 @@ function stripComment(line        )         {
 function splitPort(tok        )                               {
   const i = tok.indexOf(".");
   return i < 0 ? [tok, undefined] : [tok.slice(0, i), tok.slice(i + 1)];
-}function parseNet(src        )           {
+}
+function parseNet(src        )           {
   const lines = src.split(/\r?\n/);
   const model           = { title: "Untitled", devices: [], links: [], racks: [] };
   let i = 0;
@@ -2710,7 +2746,8 @@ function splitPort(tok        )                               {
  * NetModel directly (e.g. the MCP `compile_net` tool) — links/vlan-members/
  * bond-members must resolve to real devices and, where a port id is given, a
  * real port on that device. Throws on the first problem found.
- */function validateModel(model          )       {
+ */
+function validateModel(model          )       {
   const devById = new Map(model.devices.map((d) => [d.id, d]));
   const hasPort = (devId        , portId         ) => !portId || !!devById.get(devId)?.ports?.some((p) => p.id === portId);
   for (const l of model.links) {
@@ -2791,7 +2828,8 @@ function deviceLines(d        , indent        )           {
   const head = bits.join(" ") + (members.length ? " {" : "");
   if (!members.length) return [head];
   return [head, ...members, `${indent}}`];
-}function serializeNet(m          )         {
+}
+function serializeNet(m          )         {
   const out           = [];
 
   // frontmatter
@@ -3162,7 +3200,9 @@ function renderModel(m          , themeName                 = "clean")         {
  *     topology + iso    the same layout, projected
  *     traffic  + flat   service-coloured flows, initiator → listener
  *     traffic  + iso    the same flows, projected
- */const VIEWS         = ["topology", "traffic"];const PROJECTIONS               = ["flat", "iso"];
+ */
+const VIEWS         = ["topology", "traffic"];
+const PROJECTIONS               = ["flat", "iso"];
 
 const TABLE                                                                               = {
   topology: { flat: renderModel, iso: renderModelIso },
@@ -3175,7 +3215,8 @@ const TABLE                                                                     
                           
  
 
-/** Render a model through the chosen view × projection. Throws on bad input. */function renderView(m          , opts                = {})         {
+/** Render a model through the chosen view × projection. Throws on bad input. */
+function renderView(m          , opts                = {})         {
   const view = opts.view ?? "topology";
   const projection = opts.projection ?? "flat";
   if (!VIEWS.includes(view)) throw new Error(`unknown view "${view}" (have: ${VIEWS.join(", ")})`);

@@ -22,6 +22,13 @@ const ORDER = [
   "traffic", "iso", "parser", "serialize", "render", "views",
 ];
 
+/**
+ * Read a source file with LF line endings. A Windows checkout may have CRLF,
+ * which would otherwise end up in the committed output and break the `export`
+ * stripping below.
+ */
+const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+
 /** True when a line closes an import — i.e. carries the `from "..."` source. */
 const endsImport = (l) => /from\s*["'][^"']+["']\s*;?\s*$/.test(l) || /^\s*import\s*["'][^"']+["']\s*;?\s*$/.test(l);
 
@@ -49,7 +56,7 @@ function stripModuleSyntax(js) {
 }
 
 function load(name) {
-  const js = stripModuleSyntax(stripTypeScriptTypes(readFileSync(`src/${name}.ts`, "utf8"), { mode: "strip" }));
+  const js = stripModuleSyntax(stripTypeScriptTypes(read(`src/${name}.ts`), { mode: "strip" }));
   return `// ---- ${name}.ts ----\n${js}\n`;
 }
 
@@ -87,7 +94,7 @@ console.log(`editor/netscript.js            — ${out.length} bytes`);
  * The editor already computes everything in-browser and makes no network
  * calls; this removes the last piece of remote trust, which is code delivery.
  */
-const page = readFileSync("editor/index.html", "utf8");
+const page = read("editor/index.html");
 const marker = '<script src="netscript.js"></script>';
 if (!page.includes(marker)) {
   throw new Error("build-editor: editor/index.html no longer loads netscript.js via the expected tag — update the inliner");

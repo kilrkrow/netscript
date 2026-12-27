@@ -89,14 +89,14 @@
  * are post-0.1 — see README roadmap.
  */
 
-                  
-                                              
-                                                       
+
+
+
 
 /** Vertical tier — drives layout and link-class inference. */
-                                                            
 
-                                                                          
+
+
 
 /**
  * A first-class PHYSICAL PORT on a device. Ports are a physical-layer concept:
@@ -108,52 +108,52 @@
  * L3 address configured directly on the interface (the untagged / native case,
  * or a routed port). VLAN/SVI addressing lives on the logical layer instead.
  */
-                       
-                                                              
-                                                                           
-                                                                                        
-                                                                      
-                                                                                         
- 
 
-                         
-             
-             
-                
-             
-     
-                                                                    
-                                                                           
-                                                                            
-                                                                        
-     
-                
-                                                                            
-                 
-                                                                    
-                       
-                                                             
-                           
-                                                 
- 
 
-                       
-                                                                              
-                                                                
-               
-                                                                         
-     
-                                                                             
-                                                                           
-                                                                              
-     
-                                                    
-                                                    
-                           
-                                                               
- 
 
-                                                                  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * LOGICAL-layer additions (additive; absent on pure physical models).
@@ -163,45 +163,45 @@
  * (trunk vs. access). A Bond/LAG is a LOGICAL INTERFACE built from physical
  * member ports on one device — the bridge between the two layers.
  */
-                             
-                 
-                                                                             
-                
-                   
-                                                                          
-                
- 
-                       
-                                             
-               
-                                                                 
-                        
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * An L2 segment drawn as a Visio-style Ethernet *tube* (bus) with per-host
  * drops and port/IP callouts. Can be authored directly, or derived from a
  * VLAN that carries a subnet (see resolveSegments in logical.ts).
  */
-                                
-                 
-                                                       
-                
-                                                                 
-                
- 
-                          
-             
-                                                                             
-                                                                             
-                           
- 
-                       
-                                                                           
-                                               
-                                                            
-                                                                     
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * FLOW-layer (L4) additions — traffic, not topology.
@@ -216,7 +216,7 @@
  * that device's inbound; the same flow is `from`'s outbound. The traffic view
  * gets this for free from the arrow direction.
  */
-                                                   
+
 
 /**
  * A SERVICE — a named listening endpoint that lives ON a host.
@@ -231,26 +231,26 @@
  * `exe` is the binary that owns the listener, because that is what a vendor
  * port table keys on and what an admin greps the process list for.
  */
-                          
-                                                              
-                                                                
-               
-               
-                                                                       
- 
 
-                       
-                                                                   
-                                                                             
-     
-                                                                         
-                                                                           
-     
-                     
-                                                                       
-                                                                     
-                                                                         
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** What a flow actually targets, after resolving any `toService` reference. */
 function resolveFlow(m          , f      )               {
@@ -281,7 +281,7 @@ const esc = escapeXml;
 
 // ---- themes.ts ----
 /** NetScript themes — palette/typography tokens. Same model, swappable view. */
-                                        
+
 
 /**
  * View MODE selects which layer(s) the renderer projects:
@@ -290,49 +290,49 @@ const esc = escapeXml;
  *              bonded members collapsed to one logical link
  *   hybrid   — physical cabling AND logical annotations together (as-built)
  */
-                                                         
 
-                        
-               
-               
-               
-             
-                      
-                                                                       
-                  
-                                                                                 
-                         
-                 
-                   
-                     
-                      
-                 
-                  
-                                                             
-               
-              
-                                                                           
-          
-               
-                
-                 
-                   
-                                    
-                                                           
-                         
-                                                                                             
-                            
-          
-                
-                   
-                     
-                    
-          
-                   
-                     
-                   
-                      
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const SANS = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -394,9 +394,9 @@ const resolveTheme = (name        )        => THEMES[name] ?? clean;
 
 // ---- glyphs.ts ----
 /** Vendor-neutral device glyphs. Each returns an SVG fragment string. */
-                                       
 
-                                                                                                   
+
+
 
 const router          = (cx, cy, s, st, fill, sw) => {
   const r = s * 0.5;
@@ -510,7 +510,7 @@ const KIND_COLOR                       = {
  * "what colour is VLAN 20?") so render.ts stays a thin view. The model remains
  * the single source of truth; this is a derived projection, never stored back.
  */
-                                                                                           
+
 
 /** Stable VLAN-id → palette-index map (sorted by id, so colours are deterministic). */
 function vlanColorIndex(m          )                      {
@@ -668,7 +668,7 @@ function labelSpace(avoid            , lines             ) {
  * First segment: hosts above its tube. Later segments: tube above hosts so
  * lines run down from that tube to its clients without crossing the tube above.
  */
-                                                            
+
 
 const SIZE                                   = {
   wan: [120, 46], edge: [150, 54], core: [150, 52], tor: [150, 50], host: [104, 48],
@@ -691,8 +691,8 @@ const BETWEEN = 48;
 /** Horizontal chrome inside a card (glyph + side pad) — keep in sync with render. */
 const CARD_CHROME = 38;
 
-                                                                                    
-                                                                
+
+
 
 /** Approximate text width for layout (matches render fitInBox char width). */
 function approxLabelW(label        , px = 11.5)         {
@@ -900,9 +900,9 @@ function layoutModel(m          )         {
  * Line jumps mark the crossings that remain. It does NOT minimise crossings
  * (no node/lane reordering).
  */
-                                                                   
 
-                                                                                   
+
+
 
 /** Rows top to bottom: default centre y, and the extent of its cards around it. */
 const ROW_SPEC                                                        = [
@@ -965,23 +965,23 @@ function portWidth(m          , d        )         {
   return 2 * PORT_INSET + PORT_PITCH * (Math.max(up, down) + same);
 }
 
-                                                                                                  
-                       
-                                                                        
-                      
-                                                                                
-                                             
-                                                                               
-                   
- 
-                           
-                       
-                                           
-                                  
-                       
-                                                         
-                
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** Choose ports, channels and lanes. Needs x and w on every device, not y. */
 function planLinks(m          )           {
@@ -1194,8 +1194,8 @@ function pathD(pts      , myIdx        , allSegs         , jumps = true, r = 5) 
  *
  * Callout = last octet only (class C is on the tube). Flag bar "|".
  */
-                                                       
-                                         
+
+
 
 const TUBE_H = 20;
 const BAND_GAP = 52;
@@ -1206,38 +1206,38 @@ const FLAG_HALF = 11;
 const DROP_GAP = 8;
 const STEP_OUT = 9;    // above the first cable lane, which starts 20 below a card
 
-                           
-                 
-                
-                     
-                
-             
-               
-                                                                           
-                      
-                                                                     
-                                                  
- 
 
-                             
-             
-               
-                  
-                
-            
-             
-             
-                    
- 
 
-                              
-                      
-                 
-               
-               
-                                                                        
-                    
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** Class C on tube → callout last octet only. */
 function hostOctet(addr         )                     {
@@ -1302,10 +1302,10 @@ function layoutTubes(m          , colorAt                       , avoid         
   };
 
   segs.forEach((seg, si) => {
-               
-                                                                       
-                                                
-      
+
+
+
+
     const raw       = [];
     for (const mem of seg.members) {
       const d = byId.get(mem.device);
@@ -1586,8 +1586,8 @@ function expandHeightForTubes(baseH        , tubes             )         {
  * NOT crossing-minimising between levels: devices keep author order within a
  * level. Approach lanes into a container ARE ordered to avoid self-crossing.
  */
-                                                                           
-                                         
+
+
 
 // Infinite-paper geometry: generous, not page-constrained.
 const BASE_W = 196, BASE_H = 64;
@@ -1684,29 +1684,29 @@ const textW = (s        , px        ) => px * 0.61 * s.length;
 const plural = (n        , word        )         => `${n} ${word}${n === 1 ? "" : "S"}`;
 
 /** A socket = one service a host exposes, on a host that declares no services. */
-                                                                               
+
 
 /** A service row inside a container card. Flows land on its edge. */
-                             
-                                                                            
-                                                                               
-                
- 
 
-                                
-                       
-                                                                        
-                    
-                
-                                    
-                 
-                    
-                     
-                             
-                                                                                      
-                            
-                                                                         
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * Once there are more services than palette entries, colour alone stops being
@@ -2010,7 +2010,7 @@ function longestSegment(pts      )           {
  */
 function labelSegment(pts      , minLen = 28)           {
   if (pts.length < 2) return [pts[0] ?? { x: 0, y: 0 }, pts[0] ?? { x: 0, y: 0 }];
-                                                                    
+
   const segs        = [];
   let total = 0;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -2091,7 +2091,7 @@ function arrowHead(tip    , from    , col        , size = ARROW)         {
 
 
 /** A vertical run of some other flow — what a horizontal run has to hop over. */
-                                                            
+
 
 /** Vertical runs of each route, indexed alongside `routes`. */
 function verticalRuns(routes        )           {
@@ -2285,8 +2285,8 @@ function renderModelTraffic(m          , themeName                 = "clean")   
  * isometric game/dashboard art uses to keep icons legible). Racks become
  * shallow platforms under their member devices.
  */
-                                                       
-                                         
+
+
 
 const COS30 = Math.cos(Math.PI / 6);
 const SIN30 = 0.5;
@@ -2306,7 +2306,7 @@ function mix(hexA        , hexB        , t        )         {
   return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
 }
 
-                                                                                            
+
 function isoBox(cx        , cy        , w        , h        , H        )         {
   const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
   return {
@@ -2333,7 +2333,7 @@ function boxFaces(b        , top        , right        , left        , stroke   
  * arbitrary origin, so translate it into positive space and size the viewBox
  * to the content ("infinite paper" — the drawing is never squeezed to a page).
  */
-                                                                                                 
+
 function fit(allPts      , footer        )         {
   const minX = Math.min(...allPts.map((p) => p.x)), maxX = Math.max(...allPts.map((p) => p.x));
   const minY = Math.min(...allPts.map((p) => p.y)), maxY = Math.max(...allPts.map((p) => p.y));
@@ -2604,7 +2604,7 @@ function renderTrafficIso(m          , themeName                 = "clean")     
  * optional where it can be inferred from kind (cloud→wan, firewall/router→edge,
  * host kinds→host, a switch→core at top level / tor inside a rack).
  */
-                                                                                                                    
+
 
 const KINDS = new Set        (["cloud", "router", "firewall", "switch", "server", "storage", "ap", "desktop", "camera"]);
 const TIERS = new Set        (["wan", "edge", "core", "tor", "host"]);
@@ -2633,12 +2633,12 @@ function splitPort(tok        )                               {
   return i < 0 ? [tok, undefined] : [tok.slice(0, i), tok.slice(i + 1)];
 }
 
-            
-                                
-                                   
-                                
-                                         
-                                 
+
+
+
+
+
+
 
 /** Reject leftovers after a quoted name: a misspelled option would otherwise vanish silently. */
 function checkOptions(rest        , options          , ln        )       {
@@ -2950,7 +2950,7 @@ function validateModel(model          , lineOf                      )       {
  * NetModel object, and only uses this to hand back human-editable source. A
  * serializer edge case can therefore never corrupt the diagram.
  */
-                                                         
+
 
 const q = (s        )         => `"${String(s).replace(/"/g, '\\"')}"`;
 
@@ -3071,8 +3071,8 @@ function serializeNet(m          )         {
 
 // ---- render.ts ----
 /** NetScript renderer — positioned model + theme → SVG string. */
-                                                            
-                                         
+
+
 
 const SPEED_ORDER          = ["1G", "10G", "25G", "40G", "100G", "LAG"];
 
@@ -3386,11 +3386,11 @@ const TABLE                                                                     
   traffic: { flat: renderModelTraffic, iso: renderTrafficIso },
 };
 
-                                
-                         
-              
-                          
- 
+
+
+
+
+
 
 /** Render a model through the chosen view × projection. Throws on bad input. */
 function renderView(m          , opts                = {})         {

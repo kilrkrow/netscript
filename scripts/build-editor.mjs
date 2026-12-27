@@ -56,7 +56,9 @@ function stripModuleSyntax(js) {
 }
 
 function load(name) {
-  const js = stripModuleSyntax(stripTypeScriptTypes(read(`src/${name}.ts`), { mode: "strip" }));
+  // Stripped types leave blanks behind, and which blank character depends on the
+  // Node version. Trim them so every version builds the same file.
+  const js = stripModuleSyntax(stripTypeScriptTypes(read(`src/${name}.ts`), { mode: "strip" })).replace(/[^\S\n]+$/gm, "");
   return `// ---- ${name}.ts ----\n${js}\n`;
 }
 
